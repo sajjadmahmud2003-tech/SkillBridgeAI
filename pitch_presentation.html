@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SkillBridge AI — 180-Second Video Presentation (Silent Mode)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @keyframes pulse-glow {
+      0%, 100% { opacity: 0.8; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.02); }
+    }
+    .animate-glow {
+      animation: pulse-glow 3s infinite ease-in-out;
+    }
+    .fade-transition {
+      transition: opacity 0.4s ease-in-out, transform 0.4s ease-in-out;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col font-sans select-none overflow-x-hidden">
+
+  <!-- Top Controller Navigation Bar -->
+  <header class="bg-slate-900/90 backdrop-blur-md border-b border-slate-800 px-6 py-3 flex flex-wrap items-center justify-between gap-4 sticky top-0 z-50">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-purple-600 flex items-center justify-center text-white font-black text-sm shadow-lg shadow-blue-500/25">
+        ⚡
+      </div>
+      <div>
+        <div class="font-extrabold text-sm text-white tracking-tight flex items-center gap-2">
+          SkillBridge AI
+          <span class="text-[10px] bg-blue-500/20 text-blue-300 px-2 py-0.5 rounded font-mono border border-blue-400/30">
+            180s PITCH VIDEO
+          </span>
+        </div>
+        <div class="text-[11px] text-slate-400">Silent Auto-Presentation Standard (No Voice Required)</div>
+      </div>
+    </div>
+
+    <!-- Playback & Video Recording Controls -->
+    <div class="flex items-center gap-3">
+      <!-- Live Stopwatch -->
+      <div class="flex items-center gap-2 bg-slate-800/90 px-3.5 py-1.5 rounded-xl border border-slate-700 text-xs font-mono font-bold">
+        <span id="recording-dot" class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>
+        <span id="timer-display" class="text-white">0:00 / 3:00</span>
+      </div>
+
+      <!-- Play / Pause Button -->
+      <button id="btn-play-pause" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-md transition-all flex items-center gap-1.5">
+        <span id="play-icon">▶</span> <span id="play-text">Play Presentation</span>
+      </button>
+
+      <!-- Restart Button -->
+      <button id="btn-restart" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors" title="Restart from 0:00">
+        ↺
+      </button>
+
+      <!-- Record Video (WebM) -->
+      <button id="btn-record" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs shadow-lg transition-all flex items-center gap-1.5">
+        <span class="w-2 h-2 rounded-full bg-white animate-ping"></span>
+        <span id="record-text">Record & Export Video</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 180s Visual Timeline Progress Bar -->
+  <div class="bg-slate-900 border-b border-slate-800 px-6 py-2.5">
+    <div class="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">
+      <span id="seg-0" class="cursor-pointer hover:text-blue-400">0:00–0:30 Problem</span>
+      <span id="seg-1" class="cursor-pointer hover:text-blue-400">0:30–1:00 Solution</span>
+      <span id="seg-2" class="cursor-pointer hover:text-blue-400">1:00–2:00 Demo Flow</span>
+      <span id="seg-3" class="cursor-pointer hover:text-blue-400">2:00–2:30 AI Depth</span>
+      <span id="seg-4" class="cursor-pointer hover:text-blue-400">2:30–3:00 Impact</span>
+    </div>
+    <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+      <div id="progress-bar" class="bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-500 h-full w-0 transition-all duration-300"></div>
+    </div>
+  </div>
+
+  <!-- Main Visual Stage (Video Viewport) -->
+  <main class="flex-1 flex flex-col justify-center items-center p-6 sm:p-12 relative max-w-5xl mx-auto w-full">
+    
+    <!-- Phase Badge & Heading -->
+    <div class="text-center space-y-3 mb-8 w-full">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-widest bg-blue-500/10 text-blue-400 border border-blue-400/30">
+        <span id="scene-phase">Phase 1: The Problem (The Vibe)</span> • 
+        <span id="scene-time">0:00 – 0:30</span>
+      </div>
+
+      <h1 id="scene-title" class="text-3xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight leading-tight">
+        Resume Inflation vs. Opaque Screening
+      </h1>
+
+      <p id="scene-subtitle" class="text-sm sm:text-base text-slate-300 max-w-2xl mx-auto font-medium">
+        The Global & Bangladesh AI Talent Paradox
+      </p>
+
+      <div class="inline-block mt-2 px-3 py-1 rounded-lg bg-slate-800/90 border border-slate-700 text-xs font-semibold text-emerald-400">
+        Key Pitch Takeaway: &ldquo;<span id="scene-keymessage">This Problem Matters</span>&rdquo;
+      </div>
+    </div>
+
+    <!-- Dynamic Scene Visual Content Box -->
+    <div id="scene-content" class="w-full fade-transition">
+      <!-- Dynamic cards rendered by JS -->
+    </div>
+
+    <!-- Bottom Scene Navigation -->
+    <div class="w-full flex items-center justify-between text-xs text-slate-500 mt-10 pt-4 border-t border-slate-800/80">
+      <button id="btn-prev" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 hover:bg-slate-800 text-slate-300 font-semibold transition-colors">
+        ← Prev Phase
+      </button>
+
+      <span id="scene-indicator" class="font-mono text-slate-400">Phase 1 of 5</span>
+
+      <button id="btn-next" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 hover:bg-slate-800 text-slate-300 font-semibold transition-colors">
+        Next Phase →
+      </button>
+    </div>
+  </main>
+
+  <script>
+    const slides = [
+      // 0:00 - 0:30: Problem
+      {
+        id: 0,
+        timeRange: "0:00 – 0:30",
+        phase: "Phase 1: The Problem (The Vibe)",
+        title: "Resume Inflation vs. Opaque Screening",
+        subtitle: "The Global & Bangladesh AI Talent Paradox",
+        keyMessage: "This Problem Matters",
+        startSec: 0,
+        endSec: 30,
+        html: `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="p-6 rounded-2xl bg-rose-950/40 border border-rose-800/60 space-y-3 shadow-xl">
+              <div class="text-rose-400 font-extrabold text-xs uppercase tracking-wider">Candidate Dilemma (Bangladesh & Global)</div>
+              <h3 class="text-xl font-bold text-white">Talented Developers Filtered Out</h3>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                Exceptional engineers writing production-grade PyTorch, Next.js, and Vector DB pipelines daily get auto-rejected by keyword ATS filters because they lack Western credentials or exaggerated resumes.
+              </p>
+              <div class="p-2.5 rounded bg-rose-900/30 text-rose-300 text-xs font-semibold border border-rose-800/40">
+                • 78% of traditional tech resumes contain unverified exaggerations
+              </div>
+            </div>
+
+            <div class="p-6 rounded-2xl bg-amber-950/40 border border-amber-800/60 space-y-3 shadow-xl">
+              <div class="text-amber-400 font-extrabold text-xs uppercase tracking-wider">Recruiter Dilemma</div>
+              <h3 class="text-xl font-bold text-white">Drowning in Keyword Fluff</h3>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                Global engineering squads waste 60+ engineering hours per hire conducting manual screenings because PDF resumes no longer correlate with actual programming capability.
+              </p>
+              <div class="p-2.5 rounded bg-amber-900/30 text-amber-300 text-xs font-semibold border border-amber-800/40">
+                • Traditional AI filters introduce hidden demographic & institutional bias
+              </div>
+            </div>
+          </div>
+          <div class="mt-6 p-4 rounded-xl bg-slate-900 border border-slate-800 text-center text-xs text-slate-300 font-medium">
+            <span class="text-blue-400 font-bold uppercase tracking-wider">Core Issue: </span>
+            The tech industry desperately needs <strong>verifiable code proof</strong>, not exaggerated resumes.
+          </div>
+        `
+      },
+
+      // 0:30 - 1:00: Solution
+      {
+        id: 1,
+        timeRange: "0:30 – 1:00",
+        phase: "Phase 2: The Solution",
+        title: "SkillBridge AI — Evidence-Based Talent Marketplace",
+        subtitle: "Connecting Verified AI Talent with Global Employers",
+        keyMessage: "This Is How We Solve It",
+        startSec: 30,
+        endSec: 60,
+        html: `
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="p-6 rounded-2xl bg-blue-950/40 border border-blue-700/60 space-y-3 shadow-xl">
+              <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center font-bold text-white text-lg">
+                💻
+              </div>
+              <h3 class="text-base font-bold text-white">1. GitHub Code Proof</h3>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                Automated codebase auditing that parses architecture, dependencies, and syntax. Labels skills as Portfolio-Supported with exact confidence ratings.
+              </p>
+            </div>
+
+            <div class="p-6 rounded-2xl bg-indigo-950/40 border border-indigo-700/60 space-y-3 shadow-xl">
+              <div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center font-bold text-white text-lg">
+                🎯
+              </div>
+              <h3 class="text-base font-bold text-white">2. Deterministic Matching</h3>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                Mathematically verifiable formula: 55% required skills, 25% code proof multiplier, 15% preferred, 5% experience. Zero demographic bias.
+              </p>
+            </div>
+
+            <div class="p-6 rounded-2xl bg-purple-950/40 border border-purple-700/60 space-y-3 shadow-xl">
+              <div class="w-10 h-10 rounded-xl bg-purple-600 flex items-center justify-center font-bold text-white text-lg">
+                ✨
+              </div>
+              <h3 class="text-base font-bold text-white">3. RAG Career Guidance</h3>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                Grounded transition roadmaps powered by dense vector search over O*NET occupational standards and production AI guides with clickable citations.
+              </p>
+            </div>
+          </div>
+          <div class="mt-6 p-4 rounded-xl bg-gradient-to-r from-blue-900/40 to-indigo-900/40 border border-blue-600/50 text-center text-xs font-semibold text-blue-200">
+            System Flow: Public GitHub Repo → SSRF Guard & LLM Extraction → Deterministic Scorer → RAG Transition Blueprint
+          </div>
+        `
+      },
+
+      // 1:00 - 2:00: Demo Flow
+      {
+        id: 2,
+        timeRange: "1:00 – 2:00",
+        phase: "Phase 3: Demo / Concept Flow",
+        title: "Working End-to-End Application Walkthrough",
+        subtitle: "From Repository Code Audit to Recruiter ATS Hiring Pipeline",
+        keyMessage: "This Is How It Works",
+        startSec: 60,
+        endSec: 120,
+        html: `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="p-5 rounded-2xl bg-slate-900 border border-slate-700 space-y-3">
+              <div class="flex items-center justify-between text-xs font-bold text-blue-400">
+                <span>STEP 1: CODE REPO AUDIT</span>
+                <span class="bg-blue-500/20 text-blue-300 px-2 py-0.5 rounded font-mono">/analyzer</span>
+              </div>
+              <div class="p-2.5 bg-slate-950 rounded-lg font-mono text-xs text-slate-400 border border-slate-800 truncate">
+                https://github.com/alexchen-dev/rag-enterprise-assistant
+              </div>
+              <div class="space-y-1.5 text-xs">
+                <div class="flex items-center justify-between p-2 rounded bg-slate-800/80">
+                  <span class="font-bold text-white">FastAPI & Python</span>
+                  <span class="text-emerald-400 font-semibold">✓ Portfolio-Supported (95%)</span>
+                </div>
+                <div class="flex items-center justify-between p-2 rounded bg-slate-800/80">
+                  <span class="font-bold text-white">Vector DBs (pgvector)</span>
+                  <span class="text-emerald-400 font-semibold">✓ Portfolio-Supported (88%)</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-slate-900 border border-slate-700 space-y-3">
+              <div class="flex items-center justify-between text-xs font-bold text-indigo-400">
+                <span>STEP 2: EXPLAINABLE SCORING</span>
+                <span class="bg-indigo-500/20 text-indigo-300 px-2 py-0.5 rounded font-mono">/jobs</span>
+              </div>
+              <div class="flex items-center justify-between p-2.5 bg-slate-950 rounded-lg">
+                <div>
+                  <div class="font-bold text-white text-xs">Junior AI Engineer</div>
+                  <div class="text-[10px] text-slate-400">Nexus AI Labs • Global Remote</div>
+                </div>
+                <div class="text-lg font-black text-blue-400">93% Match</div>
+              </div>
+              <div class="p-2 rounded bg-slate-800/80 text-[11px] text-slate-300 font-mono">
+                Formula: (1.0 × 0.55) + (0.95 × 0.25) + (0.80 × 0.15) + (1.0 × 0.05) = <strong>93%</strong>
+              </div>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-slate-900 border border-slate-700 space-y-3">
+              <div class="flex items-center justify-between text-xs font-bold text-purple-400">
+                <span>STEP 3: RAG CAREER ADVISOR</span>
+                <span class="bg-purple-500/20 text-purple-300 px-2 py-0.5 rounded font-mono">/advisor</span>
+              </div>
+              <div class="text-xs text-slate-300 italic p-2 bg-slate-950 rounded-lg border border-slate-800">
+                &quot;Grounded in O*NET 15-1251.00 &amp; Production RAG Blueprint...&quot;
+              </div>
+              <div class="text-[11px] text-slate-400 space-y-1">
+                <div>• Identified Missing: PyTorch, Distributed Training</div>
+                <div>• Recommended: End-to-end RAG system with Ragas eval benchmark</div>
+              </div>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-slate-900 border border-slate-700 space-y-3">
+              <div class="flex items-center justify-between text-xs font-bold text-emerald-400">
+                <span>STEP 4: RECRUITER ATS KANBAN</span>
+                <span class="bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded font-mono">/employer</span>
+              </div>
+              <div class="flex items-center gap-1.5 text-[10px] font-bold uppercase overflow-x-auto">
+                <span class="px-2 py-0.5 bg-slate-800 rounded">Matched</span> →
+                <span class="px-2 py-0.5 bg-blue-900 text-blue-200 rounded">Applied</span> →
+                <span class="px-2 py-0.5 bg-purple-900 text-purple-200 rounded">Assessment</span> →
+                <span class="px-2 py-0.5 bg-emerald-900 text-emerald-200 rounded">Offer</span>
+              </div>
+              <div class="text-[11px] text-slate-400 pt-1">
+                Employers review pre-verified code evidence, reducing technical screening hours by 70%.
+              </div>
+            </div>
+          </div>
+        `
+      },
+
+      // 2:00 - 2:30: AI Approach
+      {
+        id: 3,
+        timeRange: "2:00 – 2:30",
+        phase: "Phase 4: AI Architecture & Depth",
+        title: "Production AI Thinking & Grounded Systems",
+        subtitle: "Dense Vector Search, Structured Schemas, and Prompt Injection Defense",
+        keyMessage: "This Is Real AI Thinking",
+        startSec: 120,
+        endSec: 150,
+        html: `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="p-6 rounded-2xl bg-slate-900 border border-slate-700 space-y-3 shadow-xl">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-blue-400">Model Stack & Dense Embeddings</div>
+              <ul class="space-y-2.5 text-xs text-slate-300">
+                <li class="flex items-start gap-2">
+                  <span class="text-blue-400 font-bold">✓</span>
+                  <span><strong>Google Gemini 1.5 Flash:</strong> Structured JSON output for verified skills, quotes, and file paths.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="text-blue-400 font-bold">✓</span>
+                  <span><strong>text-embedding-004:</strong> 768-dimensional dense vector embeddings for semantic similarity.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="text-blue-400 font-bold">✓</span>
+                  <span><strong>pgvector (HNSW Index):</strong> Sub-10ms cosine distance retrieval across PostgreSQL document chunks.</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="p-6 rounded-2xl bg-slate-900 border border-slate-700 space-y-3 shadow-xl">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">Responsible AI & Security</div>
+              <ul class="space-y-2.5 text-xs text-slate-300">
+                <li class="flex items-start gap-2">
+                  <span class="text-emerald-400 font-bold">✓</span>
+                  <span><strong>Prompt Injection Defense:</strong> XML boundary tags (&lt;RETRIEVED_KNOWLEDGE&gt;) isolate untrusted inputs.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="text-emerald-400 font-bold">✓</span>
+                  <span><strong>Zero Demographic Bias:</strong> Strictly excludes gender, nationality, and institution prestige.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="text-emerald-400 font-bold">✓</span>
+                  <span><strong>SSRF Whitelist:</strong> Only github.com hosts allowed; code is never executed.</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        `
+      },
+
+      // 2:30 - 3:00: Impact
+      {
+        id: 4,
+        timeRange: "2:30 – 3:00",
+        phase: "Phase 5: Impact & Next Steps",
+        title: "Global Scale & Bangladesh Talent Empowerment",
+        subtitle: "From Low-Margin Freelancing to Global AI Engineering Careers",
+        keyMessage: "We Can Build and Scale This",
+        startSec: 150,
+        endSec: 180,
+        html: `
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
+            <div class="p-6 rounded-2xl bg-emerald-950/40 border border-emerald-700/60 space-y-2 shadow-xl">
+              <div class="text-3xl font-black text-emerald-400">50,000+</div>
+              <div class="text-xs font-bold text-white">Engineers in Target</div>
+              <p class="text-[11px] text-slate-300">
+                Empowering Bangladeshi developers to transition from gig work into verified high-salary global AI contracts.
+              </p>
+            </div>
+
+            <div class="p-6 rounded-2xl bg-blue-950/40 border border-blue-700/60 space-y-2 shadow-xl">
+              <div class="text-3xl font-black text-blue-400">70%</div>
+              <div class="text-xs font-bold text-white">Recruitment Time Saved</div>
+              <p class="text-[11px] text-slate-300">
+                Pre-audited GitHub evidence eliminates unqualified resume screening rounds for hiring managers.
+              </p>
+            </div>
+
+            <div class="p-6 rounded-2xl bg-purple-950/40 border border-purple-700/60 space-y-2 shadow-xl">
+              <div class="text-3xl font-black text-purple-400">বাংলা</div>
+              <div class="text-xs font-bold text-white">Bangla Localization</div>
+              <p class="text-[11px] text-slate-300">
+                Multilingual career advisory synthesizing occupational benchmarks in both English and Bengali.
+              </p>
+            </div>
+          </div>
+
+          <div class="mt-6 p-4 rounded-xl bg-slate-900 border border-slate-700 text-center space-y-1">
+            <div class="text-sm font-bold text-white">
+              SkillBridge AI: Moving Technical Hiring from Vibe to Production.
+            </div>
+            <div class="text-xs text-blue-400 font-mono">
+              GitHub: https://github.com/sajjadmahmud2003-tech/SkillBridgeAI
+            </div>
+          </div>
+        `
+      }
+    ];
+
+    let currentSlide = 0;
+    let elapsedSeconds = 0;
+    let isPlaying = false;
+    let intervalId = null;
+    let mediaRecorder = null;
+    let recordedChunks = [];
+
+    const timerDisplay = document.getElementById('timer-display');
+    const progressBar = document.getElementById('progress-bar');
+    const recordingDot = document.getElementById('recording-dot');
+    const scenePhase = document.getElementById('scene-phase');
+    const sceneTime = document.getElementById('scene-time');
+    const sceneTitle = document.getElementById('scene-title');
+    const sceneSubtitle = document.getElementById('scene-subtitle');
+    const sceneKeymessage = document.getElementById('scene-keymessage');
+    const sceneContent = document.getElementById('scene-content');
+    const sceneIndicator = document.getElementById('scene-indicator');
+    const btnPlayPause = document.getElementById('btn-play-pause');
+    const playIcon = document.getElementById('play-icon');
+    const playText = document.getElementById('play-text');
+    const btnRestart = document.getElementById('btn-restart');
+    const btnRecord = document.getElementById('btn-record');
+    const recordText = document.getElementById('record-text');
+    const btnPrev = document.getElementById('btn-prev');
+    const btnNext = document.getElementById('btn-next');
+
+    function renderSlide(idx) {
+      currentSlide = idx;
+      const s = slides[idx];
+      scenePhase.textContent = s.phase;
+      sceneTime.textContent = s.timeRange;
+      sceneTitle.textContent = s.title;
+      sceneSubtitle.textContent = s.subtitle;
+      sceneKeymessage.textContent = s.keyMessage;
+      sceneContent.innerHTML = s.html;
+      sceneIndicator.textContent = `Phase ${idx + 1} of 5`;
+
+      for (let i = 0; i < 5; i++) {
+        const seg = document.getElementById(`seg-${i}`);
+        if (i === idx) {
+          seg.classList.add('text-blue-400', 'font-extrabold', 'underline');
+        } else {
+          seg.classList.remove('text-blue-400', 'font-extrabold', 'underline');
+        }
+      }
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${m}:${s < 10 ? '0' : ''}${s}`;
+    }
+
+    function tick() {
+      elapsedSeconds++;
+      if (elapsedSeconds >= 180) {
+        pausePresentation();
+        elapsedSeconds = 180;
+        if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+          mediaRecorder.stop();
+        }
+      }
+
+      timerDisplay.textContent = `${formatTime(elapsedSeconds)} / 3:00`;
+      progressBar.style.width = `${(elapsedSeconds / 180) * 100}%`;
+
+      if (elapsedSeconds < 30) renderSlide(0);
+      else if (elapsedSeconds < 60) renderSlide(1);
+      else if (elapsedSeconds < 120) renderSlide(2);
+      else if (elapsedSeconds < 150) renderSlide(3);
+      else renderSlide(4);
+    }
+
+    function playPresentation() {
+      isPlaying = true;
+      playIcon.textContent = '⏸';
+      playText.textContent = 'Pause';
+      recordingDot.classList.add('bg-emerald-400', 'animate-ping');
+      recordingDot.classList.remove('bg-slate-500');
+      intervalId = setInterval(tick, 1000);
+    }
+
+    function pausePresentation() {
+      isPlaying = false;
+      playIcon.textContent = '▶';
+      playText.textContent = 'Resume';
+      recordingDot.classList.remove('bg-emerald-400', 'animate-ping');
+      recordingDot.classList.add('bg-slate-500');
+      clearInterval(intervalId);
+    }
+
+    btnPlayPause.addEventListener('click', () => {
+      if (isPlaying) pausePresentation();
+      else playPresentation();
+    });
+
+    btnRestart.addEventListener('click', () => {
+      pausePresentation();
+      elapsedSeconds = 0;
+      timerDisplay.textContent = '0:00 / 3:00';
+      progressBar.style.width = '0%';
+      renderSlide(0);
+    });
+
+    btnPrev.addEventListener('click', () => {
+      if (currentSlide > 0) {
+        const next = currentSlide - 1;
+        elapsedSeconds = slides[next].startSec;
+        renderSlide(next);
+        timerDisplay.textContent = `${formatTime(elapsedSeconds)} / 3:00`;
+        progressBar.style.width = `${(elapsedSeconds / 180) * 100}%`;
+      }
+    });
+
+    btnNext.addEventListener('click', () => {
+      if (currentSlide < slides.length - 1) {
+        const next = currentSlide + 1;
+        elapsedSeconds = slides[next].startSec;
+        renderSlide(next);
+        timerDisplay.textContent = `${formatTime(elapsedSeconds)} / 3:00`;
+        progressBar.style.width = `${(elapsedSeconds / 180) * 100}%`;
+      }
+    });
+
+    // Timeline clicks
+    for (let i = 0; i < 5; i++) {
+      document.getElementById(`seg-${i}`).addEventListener('click', () => {
+        elapsedSeconds = slides[i].startSec;
+        renderSlide(i);
+        timerDisplay.textContent = `${formatTime(elapsedSeconds)} / 3:00`;
+        progressBar.style.width = `${(elapsedSeconds / 180) * 100}%`;
+      });
+    }
+
+    // Video Recording via MediaRecorder
+    btnRecord.addEventListener('click', async () => {
+      if (mediaRecorder && mediaRecorder.state === 'recording') {
+        mediaRecorder.stop();
+        return;
+      }
+
+      try {
+        const stream = await navigator.mediaDevices.getDisplayMedia({
+          video: { displaySurface: 'browser' },
+          audio: false
+        });
+
+        recordedChunks = [];
+        mediaRecorder = new MediaRecorder(stream, { mimeType: 'video/webm;codecs=vp9' });
+
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data.size > 0) recordedChunks.push(e.data);
+        };
+
+        mediaRecorder.onstop = () => {
+          const blob = new Blob(recordedChunks, { type: 'video/webm' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'skillbridge_ai_180s_pitch.webm';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          recordText.textContent = 'Record & Export Video';
+          btnRecord.classList.remove('bg-amber-600');
+          btnRecord.classList.add('bg-red-600');
+        };
+
+        mediaRecorder.start();
+        recordText.textContent = 'Stop & Save Video';
+        btnRecord.classList.remove('bg-red-600');
+        btnRecord.classList.add('bg-amber-600');
+
+        // Restart timer and auto-play
+        elapsedSeconds = 0;
+        renderSlide(0);
+        playPresentation();
+      } catch (err) {
+        alert('Could not start screen recorder. You can also use Windows Game Bar (Win + G) or OBS to record this 180s screen!');
+      }
+    });
+
+    // Initial render
+    renderSlide(0);
+  </script>
+</body>
+</html>

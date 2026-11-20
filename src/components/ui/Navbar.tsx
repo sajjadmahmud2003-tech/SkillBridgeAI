@@ -16,7 +16,8 @@ import {
   X, 
   ChevronDown, 
   ShieldCheck, 
-  Code2 
+  Code2,
+  Video 
 } from 'lucide-react';
 
 export function Navbar() {
@@ -32,12 +33,14 @@ export function Navbar() {
     { href: '/advisor', label: 'AI Advisor', icon: Sparkles },
     { href: '/roadmap', label: 'Learning Roadmap', icon: BookOpen },
     { href: '/profile', label: 'My Profile', icon: User },
+    { href: '/pitch', label: '180s Pitch Video', icon: Video },
   ];
 
   const employerLinks = [
     { href: '/employer', label: 'Employer Portal (ATS)', icon: Building2 },
     { href: '/jobs', label: 'Marketplace View', icon: Compass },
     { href: '/analytics', label: 'Analytics', icon: BarChart3 },
+    { href: '/pitch', label: '180s Pitch Video', icon: Video },
   ];
 
   const links = currentUser.role === 'employer' ? employerLinks : candidateLinks;
