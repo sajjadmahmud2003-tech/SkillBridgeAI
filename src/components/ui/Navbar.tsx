@@ -32,6 +32,7 @@ export function Navbar() {
     { href: '/analyzer', label: 'Portfolio Analyzer', icon: Code2 },
     { href: '/advisor', label: 'AI Advisor', icon: Sparkles },
     { href: '/roadmap', label: 'Learning Roadmap', icon: BookOpen },
+    { href: '/docs', label: 'Docs', icon: BookOpen },
     { href: '/profile', label: 'My Profile', icon: User },
     { href: '/pitch', label: '180s Pitch Video', icon: Video },
   ];
@@ -40,6 +41,7 @@ export function Navbar() {
     { href: '/employer', label: 'Employer Portal (ATS)', icon: Building2 },
     { href: '/jobs', label: 'Marketplace View', icon: Compass },
     { href: '/analytics', label: 'Analytics', icon: BarChart3 },
+    { href: '/docs', label: 'Docs', icon: BookOpen },
     { href: '/pitch', label: '180s Pitch Video', icon: Video },
   ];
 
