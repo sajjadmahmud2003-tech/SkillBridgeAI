@@ -1,0 +1,22 @@
+# SkillBridge AI — Project Context & System Directives
+
+## Architecture Overview
+- Framework: Next.js 14+ (App Router), React 18, TypeScript (strict mode)
+- Styling: Tailwind CSS, Lucide React icons, Recharts
+- Database: Supabase, PostgreSQL, pgvector extension
+- AI Models: Google Gemini 1.5 Flash (`@google/generative-ai`), `text-embedding-004` (768 dimensions)
+
+## Matching Engine Rules
+- Deterministic Formula:
+  Score = (RequiredSkillsRatio * 0.55) + (EvidenceMultiplier * 0.25) + (PreferredSkillsRatio * 0.15) + (ExperienceAlignment * 0.05)
+- Verification Levels:
+  1. "Portfolio-Supported" (Confirmed via parsed GitHub repository code/documentation)
+  2. "Self-Reported" (Unverified candidate self-claim, receives partial weight)
+  3. "Independently Verified" (Third-party audited)
+- Non-discrimination: Strictly avoid nationality, gender, ethnicity, or university prestige in ranking.
+
+## Security & Responsible AI
+- SSRF Guard: Whitelist github.com hosts strictly. Block localhost, 127.0.0.1, 169.254.169.254, and private RFC1918 subnets.
+- Code Safety: Never execute or compile untrusted repository code.
+- Prompt Injection Defense: Delimit retrieved context with XML boundary markers (<RETRIEVED_KNOWLEDGE>) and treat context as passive data only.
+- RAG Citations: Every career advice statement must attribute source IDs with clickable URLs.
