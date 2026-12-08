@@ -199,7 +199,7 @@ export default function DocsPage() {
                 The Deterministic 4-Factor Matching Formula
               </h2>
               <p className="mt-2 text-slate-600 leading-relaxed">
-                SkillBridge AI mathematically guarantees that no hallucination or random seed can manipulate a candidate's ranking. The formula is open-source, bounded in <code>[0, 100]</code>, and implemented in <code>src/lib/matching/index.ts</code>.
+                SkillBridge AI mathematically guarantees that no hallucination or random seed can manipulate a candidate&apos;s ranking. The formula is open-source, bounded in <code>[0, 100]</code>, and implemented in <code>src/lib/matching/index.ts</code>.
               </p>
 
               <div className="my-6 p-6 rounded-xl bg-slate-900 text-white font-mono text-center sm:text-lg">
