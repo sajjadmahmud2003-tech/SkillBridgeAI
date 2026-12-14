@@ -45,7 +45,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   if (isMarketingRoute) {
     return (
-      <div className="min-h-screen flex flex-col bg-white text-slate-900">
+      <div className="min-h-screen flex flex-col bg-[#F8F7FF] text-slate-900">
         <Navbar />
         <main className="flex-1">{children}</main>
         <Footer />
@@ -54,19 +54,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   const candidateNav = [
-    { href: '/dashboard', label: 'Overview', icon: LayoutDashboard },
-    { href: '/jobs', label: 'Job Marketplace', icon: Compass },
-    { href: '/analyzer', label: 'Portfolio Analyzer', icon: Code2 },
-    { href: '/advisor', label: 'Career Advisor', icon: Sparkles },
-    { href: '/roadmap', label: 'Learning Roadmap', icon: BookOpen },
-    { href: '/profile', label: 'Profile & Skills', icon: User },
+    { href: '/dashboard', label: 'Overview', icon: LayoutDashboard, activeClass: 'text-[#4361EE]' },
+    { href: '/jobs', label: 'Job Marketplace', icon: Compass, activeClass: 'text-[#06B6D4]' },
+    { href: '/analyzer', label: 'Portfolio Analyzer', icon: Code2, activeClass: 'text-[#7B2FF7]' },
+    { href: '/advisor', label: 'Career Advisor', icon: Sparkles, activeClass: 'text-[#EC4899]' },
+    { href: '/roadmap', label: 'Learning Roadmap', icon: BookOpen, activeClass: 'text-emerald-600' },
+    { href: '/profile', label: 'Profile & Skills', icon: User, activeClass: 'text-[#5B21B6]' },
   ];
 
   const employerNav = [
-    { href: '/employer', label: 'ATS Pipeline', icon: Building2 },
-    { href: '/jobs', label: 'Job Listings', icon: Compass },
-    { href: '/analytics', label: 'Analytics', icon: BarChart3 },
-    { href: '/profile', label: 'Organization Profile', icon: User },
+    { href: '/employer', label: 'ATS Pipeline', icon: Building2, activeClass: 'text-[#5B21B6]' },
+    { href: '/jobs', label: 'Job Listings', icon: Compass, activeClass: 'text-[#06B6D4]' },
+    { href: '/analytics', label: 'Analytics', icon: BarChart3, activeClass: 'text-[#4361EE]' },
+    { href: '/profile', label: 'Organization Profile', icon: User, activeClass: 'text-[#7B2FF7]' },
   ];
 
   const navItems = currentUser.role === 'employer' ? employerNav : candidateNav;
@@ -76,15 +76,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   };
 
   const SidebarContent = (
-    <div className="flex flex-col h-full bg-white border-r border-slate-200/90">
+    <div className="flex flex-col h-full bg-white border-r border-slate-200/80">
       {/* Brand */}
       <div className="h-16 px-5 flex items-center justify-between border-b border-slate-100">
-        <Link href="/" className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-slate-900 flex items-center justify-center text-white">
-            <Code2 className="w-4 h-4 text-cyan-400" />
+        <Link href="/" className="flex items-center gap-2.5 group">
+          <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#4361EE] via-[#7B2FF7] to-[#EC4899] flex items-center justify-center text-white shadow-[0_4px_10px_rgba(123,47,247,0.28)]">
+            <Code2 className="w-4 h-4" />
           </div>
           <span className="text-base font-bold tracking-tight text-slate-900">
-            SkillBridge<span className="text-blue-600"> AI</span>
+            SkillBridge{' '}
+            <span className="bg-gradient-to-r from-[#4361EE] to-[#7B2FF7] bg-clip-text text-transparent font-extrabold">
+              AI
+            </span>
           </span>
         </Link>
         <button
@@ -100,13 +103,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Role Switcher when unauthenticated */}
       {!authUserId && (
         <div className="px-4 pt-4">
-          <div className="p-1 rounded-xl bg-slate-100 grid grid-cols-2 gap-1 text-[11px] font-semibold">
+          <div className="p-1 rounded-xl bg-[#F8F7FF] border border-slate-200/70 grid grid-cols-2 gap-1 text-[11px] font-semibold">
             <button
               type="button"
               onClick={() => switchUserRole('candidate')}
-              className={`py-1.5 rounded-lg transition-colors ${
+              className={`py-1.5 rounded-lg transition-all ${
                 currentUser.role === 'candidate'
-                  ? 'bg-white text-slate-900 shadow-sm'
+                  ? 'bg-gradient-to-r from-[#4361EE] to-[#7B2FF7] text-white shadow-sm'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
@@ -115,9 +118,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <button
               type="button"
               onClick={() => switchUserRole('employer')}
-              className={`py-1.5 rounded-lg transition-colors ${
+              className={`py-1.5 rounded-lg transition-all ${
                 currentUser.role === 'employer'
-                  ? 'bg-white text-slate-900 shadow-sm'
+                  ? 'bg-gradient-to-r from-[#4361EE] to-[#7B2FF7] text-white shadow-sm'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
@@ -140,17 +143,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               key={item.href}
               href={item.href}
               onClick={() => setSidebarOpen(false)}
-              className={`flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium transition-colors ${
+              className={`flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium transition-all duration-150 ${
                 isActive
-                  ? 'bg-blue-50 text-blue-700 font-semibold'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+                  ? 'bg-gradient-to-r from-[#4361EE]/10 via-[#7B2FF7]/10 to-transparent text-slate-900 font-semibold border border-[#4361EE]/15'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-[#F8F7FF]'
               }`}
             >
               <span className="flex items-center gap-2.5">
-                <Icon className={`w-4 h-4 ${isActive ? 'text-blue-600' : 'text-slate-400'}`} />
+                <Icon className={`w-4 h-4 ${isActive ? item.activeClass : 'text-slate-400'}`} />
                 {item.label}
               </span>
-              {isActive && <ChevronRight className="w-3.5 h-3.5 text-blue-500" />}
+              {isActive && <ChevronRight className="w-3.5 h-3.5 text-[#4361EE]" />}
             </Link>
           );
         })}
@@ -161,7 +164,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <Link
           href="/docs"
           onClick={() => setSidebarOpen(false)}
-          className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-colors"
+          className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-[#F8F7FF] transition-colors"
         >
           <FileText className="w-4 h-4 text-slate-400" />
           Architecture &amp; Docs
@@ -169,9 +172,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </nav>
 
       {/* Account Footer */}
-      <div className="p-4 border-t border-slate-100 space-y-3">
+      <div className="p-4 border-t border-slate-100 space-y-3 bg-[#F8F7FF]/50">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-full bg-slate-900 text-white flex items-center justify-center font-semibold text-xs shrink-0">
+          <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#4361EE] to-[#7B2FF7] text-white flex items-center justify-center font-semibold text-xs shrink-0 shadow-sm">
             {currentUser.full_name[0] || 'U'}
           </div>
           <div className="min-w-0 flex-1">
@@ -188,7 +191,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <button
             type="button"
             onClick={signOut}
-            className="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
+            className="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
           >
             <LogOut className="w-3.5 h-3.5" />
             Sign Out
@@ -196,7 +199,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         ) : (
           <Link
             href="/auth"
-            className="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition-colors"
+            className="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-gradient-to-r from-[#4361EE] to-[#7B2FF7] text-white text-xs font-semibold hover:brightness-110 transition-all shadow-sm"
           >
             <LogIn className="w-3.5 h-3.5" />
             Sign In / Register
@@ -207,7 +210,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <div className="min-h-screen flex bg-slate-50 text-slate-900">
+    <div className="min-h-screen flex bg-[#F8F7FF] text-slate-900">
       {/* Desktop Sidebar */}
       <aside className="hidden lg:block w-64 shrink-0 sticky top-0 h-screen">
         {SidebarContent}
@@ -227,7 +230,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Main Workspace Area */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Top Workspace Bar */}
-        <header className="sticky top-0 z-30 h-16 bg-white/95 backdrop-blur-md border-b border-slate-200/90 px-4 sm:px-8 flex items-center justify-between gap-4">
+        <header className="sticky top-0 z-30 h-16 bg-white/85 backdrop-blur-lg border-b border-slate-200/80 px-4 sm:px-8 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
@@ -248,7 +251,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="flex items-center gap-2.5 shrink-0">
             <Link
               href="/analyzer"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 transition-colors shadow-sm"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-gradient-to-r from-[#4361EE] to-[#7B2FF7] text-white hover:brightness-110 transition-all shadow-[0_4px_12px_rgba(67,97,238,0.24)] hover:-translate-y-0.5"
             >
               <Code2 className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Analyze Repository</span>

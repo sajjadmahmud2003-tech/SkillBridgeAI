@@ -22,30 +22,31 @@ export default function DocsPage() {
   >('architecture');
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-800 pb-20">
-      <div className="bg-slate-900 text-white py-12 px-4 sm:px-6 lg:px-8 border-b border-slate-800">
-        <div className="max-w-6xl mx-auto">
-          <div className="flex items-center gap-2 text-cyan-400 text-xs font-semibold uppercase tracking-wider mb-3">
+    <div className="min-h-screen bg-[#F8F7FF] text-slate-800 pb-20">
+      <div className="bg-gradient-to-r from-[#4361EE] via-[#7B2FF7] to-[#5B21B6] text-white py-12 px-4 sm:px-6 lg:px-8 border-b border-[#5B21B6]/30 relative overflow-hidden">
+        <div className="pointer-events-none absolute -right-12 -top-12 w-60 h-60 rounded-full bg-[#EC4899]/20 blur-3xl" />
+        <div className="max-w-6xl mx-auto relative z-10">
+          <div className="flex items-center gap-2 text-cyan-200 text-xs font-semibold uppercase tracking-wider mb-3">
             <span>Technical Documentation</span>
           </div>
           <h1 className="text-3xl sm:text-4xl font-bold tracking-tight">
             System Architecture &amp; Technical Specifications
           </h1>
-          <p className="mt-3 text-base text-slate-300 max-w-3xl">
+          <p className="mt-3 text-base text-indigo-100 max-w-3xl">
             Architectural specifications, deterministic compatibility scoring details, API reference, and security boundaries for SkillBridge AI.
           </p>
 
           <div className="mt-6 flex flex-wrap gap-3">
             <Link
               href="/analyzer"
-              className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg text-xs font-semibold hover:bg-blue-700 transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-white text-[#4361EE] rounded-xl text-xs font-semibold hover:bg-slate-100 transition-colors shadow-sm"
             >
               <Cpu className="w-4 h-4" />
               Portfolio Analyzer
             </Link>
             <Link
               href="/jobs"
-              className="inline-flex items-center gap-2 px-4 py-2 bg-slate-800 text-white border border-slate-700 rounded-lg text-xs font-semibold hover:bg-slate-700 transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-white/15 text-white border border-white/25 rounded-xl text-xs font-semibold hover:bg-white/25 transition-colors"
             >
               Browse Marketplace
             </Link>
@@ -53,7 +54,7 @@ export default function DocsPage() {
               href="https://github.com/sajjadmahmud2003-tech/SkillBridgeAI"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2 bg-slate-800 text-slate-200 border border-slate-700 rounded-lg text-xs font-medium hover:bg-slate-700 transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-white/10 text-indigo-100 border border-white/20 rounded-xl text-xs font-medium hover:bg-white/20 transition-colors"
             >
               <GitBranch className="w-4 h-4" />
               GitHub Repository
@@ -84,13 +85,13 @@ export default function DocsPage() {
                     tab.id as 'architecture' | 'formula' | 'api' | 'security' | 'overview'
                   )
                 }
-                className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors ${
+                className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${
                   isActive
-                    ? 'bg-slate-900 text-white'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                    ? 'bg-gradient-to-r from-[#4361EE] to-[#7B2FF7] text-white shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-[#F8F7FF]'
                 }`}
               >
-                <Icon className={`w-4 h-4 ${isActive ? 'text-cyan-400' : 'text-slate-400'}`} />
+                <Icon className={`w-4 h-4 ${isActive ? 'text-white' : 'text-slate-400'}`} />
                 {tab.label}
               </button>
             );

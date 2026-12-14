@@ -100,18 +100,19 @@ export default function EmployerDashboardPage() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
-      {/* Header */}
-      <div className="bg-slate-900 text-white rounded-xl p-6 sm:p-8 border border-slate-800 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div className="space-y-2">
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-800 text-cyan-300 border border-slate-700">
+    <div className="max-w-7xl mx-auto px-4 sm:px-8 py-8 space-y-8">
+      {/* Indigo & Blue Identity Header */}
+      <div className="rounded-2xl bg-gradient-to-r from-[#5B21B6] via-[#4361EE] to-[#2563EB] text-white p-6 sm:p-8 shadow-[0_10px_28px_rgba(91,33,182,0.22)] flex flex-col md:flex-row md:items-center justify-between gap-6 relative overflow-hidden">
+        <div className="pointer-events-none absolute -right-10 -top-10 w-52 h-52 rounded-full bg-[#06B6D4]/20 blur-2xl" />
+        <div className="space-y-2 relative z-10">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/15 text-white border border-white/20">
             <Building2 className="w-3.5 h-3.5" />
             Employer ATS
           </div>
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
             Recruitment Pipeline &amp; Candidate Review
           </h1>
-          <p className="text-xs sm:text-sm text-slate-300 max-w-xl">
+          <p className="text-xs sm:text-sm text-indigo-100 max-w-xl">
             Evaluate applicants using verified repository evidence and manage stage transitions across open roles.
           </p>
         </div>
@@ -119,7 +120,7 @@ export default function EmployerDashboardPage() {
         <button
           type="button"
           onClick={() => setIsCreatingJob(true)}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-blue-600 text-white font-semibold text-xs hover:bg-blue-700 transition-colors shrink-0"
+          className="relative z-10 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white text-[#5B21B6] font-semibold text-xs hover:bg-slate-100 shadow-sm transition-all shrink-0"
         >
           <Plus className="w-4 h-4" />
           Post New Opening
@@ -127,7 +128,7 @@ export default function EmployerDashboardPage() {
       </div>
 
       {/* Job Selector */}
-      <div className="bg-white rounded-xl p-5 border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-white rounded-2xl p-5 border border-[#5B21B6]/20 shadow-[0_2px_12px_rgba(91,33,182,0.05)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-3">
           <label className="text-xs font-semibold uppercase tracking-wider text-slate-500 shrink-0">
             Active Role:
@@ -135,7 +136,7 @@ export default function EmployerDashboardPage() {
           <select
             value={selectedJobId}
             onChange={(e) => setSelectedJobId(e.target.value)}
-            className="px-3.5 py-2 rounded-lg border border-slate-300 text-xs font-semibold text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 max-w-md truncate"
+            className="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-900 bg-[#F8F7FF] focus:outline-none focus:ring-2 focus:ring-[#4361EE]/40 max-w-md truncate"
           >
             {jobs.map((job) => (
               <option key={job.id} value={job.id}>
@@ -147,7 +148,7 @@ export default function EmployerDashboardPage() {
             <button
               type="button"
               onClick={() => toggleJobActive(selectedJob.id)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
+              className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors ${
                 selectedJob.is_active
                   ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
                   : 'bg-slate-100 text-slate-600 border-slate-300 hover:bg-slate-200'
@@ -160,12 +161,12 @@ export default function EmployerDashboardPage() {
 
         <div className="flex items-center gap-4 text-xs text-slate-500">
           <span>
-            Applicants: <strong className="text-slate-900">{jobApplications.length}</strong>
+            Applicants: <strong className="text-[#4361EE]">{jobApplications.length}</strong>
           </span>
           <span>·</span>
           <span>
             Required Skills:{' '}
-            <strong className="text-slate-900">
+            <strong className="text-[#5B21B6]">
               {selectedJob?.skills.filter((s) => s.is_required).length || 0}
             </strong>
           </span>
@@ -180,13 +181,13 @@ export default function EmployerDashboardPage() {
           return (
             <div
               key={stage}
-              className="bg-slate-50 rounded-xl p-4 border border-slate-200 flex flex-col min-h-[400px]"
+              className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-[0_2px_10px_rgba(67,97,238,0.03)] flex flex-col min-h-[400px]"
             >
-              <div className="flex items-center justify-between pb-3 border-b border-slate-200 mb-3">
+              <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-3">
                 <span className="text-xs font-bold uppercase tracking-wider text-slate-700">
                   {stage}
                 </span>
-                <span className="w-5 h-5 rounded-full bg-white border border-slate-300 text-slate-700 text-xs font-semibold flex items-center justify-center">
+                <span className="w-5 h-5 rounded-full bg-[#F8F7FF] border border-[#4361EE]/20 text-[#4361EE] text-xs font-bold flex items-center justify-center">
                   {stageApps.length}
                 </span>
               </div>
@@ -199,13 +200,13 @@ export default function EmployerDashboardPage() {
                   return (
                     <div
                       key={app.id}
-                      className="p-3.5 bg-white rounded-lg border border-slate-200 shadow-sm hover:border-slate-300 transition-colors space-y-2.5"
+                      className="p-3.5 bg-[#F8F7FF]/70 rounded-xl border border-slate-200/80 hover:border-[#4361EE]/40 hover:bg-white transition-all space-y-2.5 shadow-xs"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <div className="font-bold text-xs text-slate-900 truncate">
                           {candidate?.full_name || 'Candidate'}
                         </div>
-                        <span className="text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200 px-1.5 py-0.5 rounded shrink-0">
+                        <span className="text-[10px] font-bold bg-[#4361EE]/10 text-[#4361EE] border border-[#4361EE]/20 px-1.5 py-0.5 rounded-md shrink-0">
                           {app.match_score}%
                         </span>
                       </div>
@@ -214,11 +215,11 @@ export default function EmployerDashboardPage() {
                         {candidate?.headline || 'Engineering Candidate'}
                       </div>
 
-                      <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
+                      <div className="pt-2 border-t border-slate-200/70 flex items-center justify-between text-[11px]">
                         <button
                           type="button"
                           onClick={() => setInspectingApplication(app)}
-                          className="text-blue-600 hover:underline font-semibold flex items-center gap-1"
+                          className="text-[#4361EE] hover:text-[#7B2FF7] hover:underline font-semibold flex items-center gap-1"
                         >
                           <Eye className="w-3 h-3" />
                           Review
@@ -228,7 +229,7 @@ export default function EmployerDashboardPage() {
                           <button
                             type="button"
                             onClick={() => updateApplicationStatus(app.id, 'Assessment')}
-                            className="text-indigo-600 hover:text-indigo-800 font-semibold inline-flex items-center gap-1"
+                            className="text-[#7B2FF7] hover:text-[#5B21B6] font-semibold inline-flex items-center gap-1"
                           >
                             Assess <ArrowRight className="w-3 h-3" />
                           </button>
@@ -257,9 +258,7 @@ export default function EmployerDashboardPage() {
                 })}
 
                 {stageApps.length === 0 && (
-                  <div className="text-center py-10 text-[11px] text-slate-400">
-                    No candidates
-                  </div>
+                  <div className="text-center py-10 text-[11px] text-slate-400">No candidates</div>
                 )}
               </div>
             </div>
@@ -285,7 +284,7 @@ export default function EmployerDashboardPage() {
 
             return (
               <div className="space-y-6">
-                <div className="flex items-center justify-between p-4 rounded-xl bg-slate-50 border border-slate-200">
+                <div className="flex items-center justify-between p-4 rounded-xl bg-gradient-to-r from-[#F8F7FF] to-indigo-50/70 border border-[#4361EE]/20">
                   <div>
                     <h3 className="font-bold text-base text-slate-900">
                       {candidate?.full_name || 'Candidate'}
@@ -298,10 +297,10 @@ export default function EmployerDashboardPage() {
                   </div>
 
                   <div className="text-right space-y-1">
-                    <span className="text-[10px] font-semibold uppercase text-slate-500 block">
+                    <span className="text-[10px] font-semibold uppercase text-[#4361EE] block">
                       Compatibility
                     </span>
-                    <div className="text-2xl font-bold text-slate-900">
+                    <div className="text-2xl font-extrabold bg-gradient-to-r from-[#4361EE] to-[#7B2FF7] bg-clip-text text-transparent">
                       {inspectingApplication.match_score}%
                     </div>
                     <StageBadge stage={inspectingApplication.status} />
@@ -313,7 +312,7 @@ export default function EmployerDashboardPage() {
                     <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">
                       Application Note
                     </h4>
-                    <p className="text-xs text-slate-700 bg-slate-50 p-3 rounded-lg border border-slate-200">
+                    <p className="text-xs text-slate-700 bg-[#F8F7FF] p-3 rounded-xl border border-slate-200">
                       {inspectingApplication.notes}
                     </p>
                   </div>
@@ -324,7 +323,7 @@ export default function EmployerDashboardPage() {
                     Candidate Skills ({applicantSkills.length})
                   </h4>
                   {applicantSkills.length === 0 ? (
-                    <div className="text-xs text-slate-500 bg-slate-50 p-3 rounded-lg border border-slate-200">
+                    <div className="text-xs text-slate-500 bg-[#F8F7FF] p-3 rounded-xl border border-slate-200">
                       No verified skills attached to this applicant profile yet.
                     </div>
                   ) : (
@@ -332,7 +331,7 @@ export default function EmployerDashboardPage() {
                       {applicantSkills.map((s) => (
                         <div
                           key={s.id}
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-slate-50 text-slate-800 border border-slate-200"
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-[#F8F7FF] text-slate-800 border border-slate-200"
                         >
                           <span>{s.skill_name}</span>
                           <VerificationBadge level={s.verification_level} showIcon={false} />
@@ -353,11 +352,13 @@ export default function EmployerDashboardPage() {
                         type="button"
                         onClick={() => {
                           updateApplicationStatus(inspectingApplication.id, st);
-                          setInspectingApplication((prev) => (prev ? { ...prev, status: st } : null));
+                          setInspectingApplication((prev) =>
+                            prev ? { ...prev, status: st } : null
+                          );
                         }}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
+                        className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ${
                           inspectingApplication.status === st
-                            ? 'bg-slate-900 text-white border-slate-900'
+                            ? 'bg-gradient-to-r from-[#5B21B6] to-[#4361EE] text-white border-transparent shadow-sm'
                             : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
                         }`}
                       >
@@ -389,7 +390,7 @@ export default function EmployerDashboardPage() {
                   value={jobTitle}
                   onChange={(e) => setJobTitle(e.target.value)}
                   placeholder="Senior Machine Learning Engineer"
-                  className="w-full p-2.5 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-blue-500"
+                  className="w-full p-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-[#4361EE]"
                   required
                 />
               </div>
@@ -402,7 +403,7 @@ export default function EmployerDashboardPage() {
                   type="text"
                   value={companyName}
                   onChange={(e) => setCompanyName(e.target.value)}
-                  className="w-full p-2.5 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-blue-500"
+                  className="w-full p-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-[#4361EE]"
                   required
                 />
               </div>
@@ -413,7 +414,7 @@ export default function EmployerDashboardPage() {
                   type="text"
                   value={jobLocation}
                   onChange={(e) => setJobLocation(e.target.value)}
-                  className="w-full p-2.5 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-blue-500"
+                  className="w-full p-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-[#4361EE]"
                   required
                 />
               </div>
@@ -425,7 +426,7 @@ export default function EmployerDashboardPage() {
                 <select
                   value={remotePolicy}
                   onChange={(e) => setRemotePolicy(e.target.value as 'remote' | 'hybrid' | 'onsite')}
-                  className="w-full p-2.5 rounded-lg border border-slate-300 text-xs bg-white"
+                  className="w-full p-2.5 rounded-xl border border-slate-300 text-xs bg-white"
                 >
                   <option value="remote">Global Remote</option>
                   <option value="hybrid">Hybrid</option>
@@ -442,7 +443,7 @@ export default function EmployerDashboardPage() {
                   value={salaryRange}
                   onChange={(e) => setSalaryRange(e.target.value)}
                   placeholder="$140,000 - $175,000"
-                  className="w-full p-2.5 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-blue-500"
+                  className="w-full p-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-[#4361EE]"
                 />
               </div>
 
@@ -455,7 +456,7 @@ export default function EmployerDashboardPage() {
                   min={0}
                   value={minExpYears}
                   onChange={(e) => setMinExpYears(Number(e.target.value))}
-                  className="w-full p-2.5 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-blue-500"
+                  className="w-full p-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-[#4361EE]"
                 />
               </div>
 
@@ -467,7 +468,7 @@ export default function EmployerDashboardPage() {
                   type="text"
                   value={requiredSkillsInput}
                   onChange={(e) => setRequiredSkillsInput(e.target.value)}
-                  className="w-full p-2.5 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-blue-500"
+                  className="w-full p-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-[#4361EE]"
                   required
                 />
               </div>
@@ -480,7 +481,7 @@ export default function EmployerDashboardPage() {
                   type="text"
                   value={preferredSkillsInput}
                   onChange={(e) => setPreferredSkillsInput(e.target.value)}
-                  className="w-full p-2.5 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-blue-500"
+                  className="w-full p-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-[#4361EE]"
                 />
               </div>
             </div>
@@ -494,7 +495,7 @@ export default function EmployerDashboardPage() {
                 value={jobDescription}
                 onChange={(e) => setJobDescription(e.target.value)}
                 placeholder="Describe technical responsibilities, architecture scope, and team collaboration..."
-                className="w-full p-2.5 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-blue-500"
+                className="w-full p-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-[#4361EE]"
                 required
               />
             </div>
@@ -503,13 +504,13 @@ export default function EmployerDashboardPage() {
               <button
                 type="button"
                 onClick={() => setIsCreatingJob(false)}
-                className="px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100"
+                className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="px-5 py-2 rounded-lg bg-blue-600 text-white font-semibold text-xs hover:bg-blue-700"
+                className="px-5 py-2 rounded-xl bg-gradient-to-r from-[#5B21B6] to-[#4361EE] text-white font-semibold text-xs hover:brightness-110"
               >
                 Publish Role
               </button>

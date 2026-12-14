@@ -81,25 +81,27 @@ export default function JobsPage() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
-      <div className="space-y-2">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200">
-          <Compass className="w-3.5 h-3.5 text-blue-600" />
+    <div className="max-w-7xl mx-auto px-4 sm:px-8 py-8 space-y-8">
+      {/* Cyan & Blue Identity Header */}
+      <div className="rounded-2xl bg-gradient-to-r from-[#06B6D4] via-[#2563EB] to-[#4361EE] text-white p-6 sm:p-8 shadow-[0_10px_28px_rgba(6,182,212,0.2)] space-y-2 relative overflow-hidden">
+        <div className="pointer-events-none absolute -right-10 -top-10 w-52 h-52 rounded-full bg-white/15 blur-2xl" />
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/15 text-white border border-white/20">
+          <Compass className="w-3.5 h-3.5" />
           Job Marketplace
         </div>
-        <h1 className="text-3xl font-bold tracking-tight text-slate-900">
+        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight relative z-10">
           Engineering &amp; AI Opportunities
         </h1>
-        <p className="text-sm text-slate-600 max-w-2xl">
+        <p className="text-xs sm:text-sm text-cyan-50 max-w-2xl relative z-10">
           Compatibility scores are computed transparently from your verified portfolio skills, preferred competencies, and experience alignment.
         </p>
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-xl p-6 border border-slate-200 shadow-sm space-y-4">
+      <div className="bg-white rounded-2xl p-6 border border-[#06B6D4]/20 shadow-[0_2px_12px_rgba(6,182,212,0.05)] space-y-4">
         <div className="flex flex-col md:flex-row items-center gap-3">
           <div className="relative flex-1 w-full">
-            <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+            <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#06B6D4]">
               <Search className="w-4 h-4" />
             </div>
             <input
@@ -107,7 +109,7 @@ export default function JobsPage() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search by job title, company, or technology..."
-              className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm bg-white"
+              className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#06B6D4]/40 focus:border-[#06B6D4] text-sm bg-[#F8F7FF]/50"
             />
           </div>
 
@@ -115,7 +117,7 @@ export default function JobsPage() {
             <select
               value={selectedRemote}
               onChange={(e) => setSelectedRemote(e.target.value)}
-              className="w-full px-3 py-2.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm bg-white"
+              className="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#06B6D4]/40 text-sm bg-white"
             >
               <option value="all">All Work Modes</option>
               <option value="remote">Global Remote</option>
@@ -128,7 +130,7 @@ export default function JobsPage() {
             <select
               value={selectedSkillFilter}
               onChange={(e) => setSelectedSkillFilter(e.target.value)}
-              className="w-full px-3 py-2.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm bg-white"
+              className="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#06B6D4]/40 text-sm bg-white"
             >
               <option value="all">All Skills</option>
               {allJobSkills.map((sk) => (
@@ -142,10 +144,10 @@ export default function JobsPage() {
           <button
             type="button"
             onClick={() => setShowSavedOnly(!showSavedOnly)}
-            className={`w-full md:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-lg border text-xs font-semibold transition-colors shrink-0 ${
+            className={`w-full md:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl border text-xs font-semibold transition-all shrink-0 ${
               showSavedOnly
-                ? 'bg-slate-900 text-white border-slate-900'
-                : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
+                ? 'bg-gradient-to-r from-[#06B6D4] to-[#4361EE] text-white border-transparent shadow-sm'
+                : 'bg-white text-slate-700 border-slate-200 hover:border-[#06B6D4]/50'
             }`}
           >
             <Bookmark className="w-3.5 h-3.5" />
@@ -155,10 +157,10 @@ export default function JobsPage() {
 
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 pt-2 border-t border-slate-100">
           <span>
-            Showing <strong>{matchedJobsList.length}</strong> open positions
+            Showing <strong className="text-slate-900">{matchedJobsList.length}</strong> open positions
           </span>
           {currentUser.role === 'candidate' && (
-            <span className="text-slate-600 font-medium">
+            <span className="text-[#4361EE] font-medium">
               Scored for {currentUser.full_name} ({currentUser.experience_years} yrs exp)
             </span>
           )}
@@ -167,7 +169,7 @@ export default function JobsPage() {
 
       {/* Job Listings */}
       {matchedJobsList.length === 0 ? (
-        <div className="bg-white rounded-xl p-12 border border-slate-200 text-center space-y-3">
+        <div className="bg-white rounded-2xl p-12 border border-slate-200 text-center space-y-3">
           <p className="text-sm font-semibold text-slate-700">No matching roles found</p>
           <p className="text-xs text-slate-500">
             Try adjusting your search keywords or clearing active filters.
@@ -175,7 +177,7 @@ export default function JobsPage() {
           <button
             type="button"
             onClick={resetFilters}
-            className="px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition-colors"
+            className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#06B6D4] to-[#4361EE] text-white text-xs font-semibold"
           >
             Reset Filters
           </button>
@@ -192,7 +194,7 @@ export default function JobsPage() {
             return (
               <div
                 key={job.id}
-                className="bg-white rounded-xl p-6 border border-slate-200 hover:border-slate-300 transition-colors space-y-4 shadow-sm"
+                className="bg-white rounded-2xl p-6 border border-slate-200/80 hover:border-[#06B6D4]/50 transition-all duration-200 space-y-4 shadow-[0_2px_10px_rgba(6,182,212,0.04)] hover:shadow-[0_8px_24px_rgba(6,182,212,0.09)]"
               >
                 <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                   <div className="space-y-1.5">
@@ -219,24 +221,26 @@ export default function JobsPage() {
                     <button
                       type="button"
                       onClick={() => setInspectingJobMatch({ job, score, breakdown })}
-                      className="flex items-center gap-2.5 bg-slate-50 hover:bg-slate-100 px-3.5 py-2 rounded-lg border border-slate-200 transition-colors text-left"
+                      className="flex items-center gap-2.5 bg-[#F8F7FF] hover:bg-cyan-50/70 px-3.5 py-2 rounded-xl border border-[#06B6D4]/30 transition-colors text-left"
                       title="Inspect score breakdown"
                     >
                       <div>
                         <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
                           Match Score
                         </div>
-                        <div className="text-xl font-bold text-slate-900 leading-none">{score}%</div>
+                        <div className="text-xl font-extrabold bg-gradient-to-r from-[#06B6D4] to-[#4361EE] bg-clip-text text-transparent leading-none tabular-nums">
+                          {score}%
+                        </div>
                       </div>
-                      <Info className="w-4 h-4 text-blue-600" />
+                      <Info className="w-4 h-4 text-[#06B6D4]" />
                     </button>
 
                     <button
                       type="button"
                       onClick={() => toggleSaveJob(job.id)}
-                      className={`p-2.5 rounded-lg border transition-colors ${
+                      className={`p-2.5 rounded-xl border transition-colors ${
                         isSaved
-                          ? 'bg-blue-50 border-blue-200 text-blue-600'
+                          ? 'bg-cyan-50 border-[#06B6D4]/40 text-[#06B6D4]'
                           : 'border-slate-200 text-slate-400 hover:text-slate-600 hover:bg-slate-50'
                       }`}
                       aria-label={isSaved ? 'Remove bookmark' : 'Bookmark job'}
@@ -248,10 +252,10 @@ export default function JobsPage() {
                       type="button"
                       onClick={() => setApplyingJob(job)}
                       disabled={hasApplied}
-                      className={`px-4 py-2.5 rounded-lg text-xs font-semibold transition-colors ${
+                      className={`px-4 py-2.5 rounded-xl text-xs font-semibold transition-all ${
                         hasApplied
                           ? 'bg-slate-100 text-slate-500 border border-slate-200 cursor-not-allowed'
-                          : 'bg-blue-600 text-white hover:bg-blue-700'
+                          : 'bg-gradient-to-r from-[#06B6D4] to-[#4361EE] text-white hover:brightness-110 shadow-sm'
                       }`}
                     >
                       {hasApplied ? `Applied (${application?.status})` : 'Apply Now'}
@@ -273,7 +277,7 @@ export default function JobsPage() {
                         return (
                           <span
                             key={s.id}
-                            className={`px-2 py-0.5 rounded font-medium ${
+                            className={`px-2.5 py-0.5 rounded-md font-medium ${
                               isMatched
                                 ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
                                 : 'bg-slate-100 text-slate-600 border border-slate-200'
@@ -288,7 +292,7 @@ export default function JobsPage() {
                   <button
                     type="button"
                     onClick={() => setInspectingJobMatch({ job, score, breakdown })}
-                    className="text-blue-600 hover:underline font-semibold"
+                    className="text-[#4361EE] hover:text-[#7B2FF7] hover:underline font-semibold"
                   >
                     Inspect Breakdown
                   </button>
@@ -308,12 +312,12 @@ export default function JobsPage() {
           maxWidth="xl"
         >
           <div className="space-y-6">
-            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+            <div className="p-4 rounded-xl bg-gradient-to-r from-[#F8F7FF] to-cyan-50/60 border border-[#06B6D4]/25 flex items-center justify-between">
               <div>
-                <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                <span className="text-xs font-semibold uppercase tracking-wider text-[#4361EE]">
                   Compatibility Score
                 </span>
-                <div className="text-3xl font-bold text-slate-900">
+                <div className="text-3xl font-extrabold bg-gradient-to-r from-[#06B6D4] to-[#4361EE] bg-clip-text text-transparent">
                   {inspectingJobMatch.score} / 100
                 </div>
               </div>
@@ -329,7 +333,7 @@ export default function JobsPage() {
               <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">
                 Weighted Formula Factors
               </h4>
-              <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-mono space-y-1 text-slate-700">
+              <div className="p-3.5 rounded-xl bg-[#F8F7FF] border border-slate-200 text-xs font-mono space-y-1 text-slate-700">
                 <div>
                   Required Skills (55%): {inspectingJobMatch.breakdown.required_skills_match_ratio}
                 </div>
@@ -347,7 +351,7 @@ export default function JobsPage() {
               </div>
             </div>
 
-            <div className="p-4 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-700 leading-relaxed">
+            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 leading-relaxed">
               <strong>Summary: </strong>
               {inspectingJobMatch.breakdown.explanation}
             </div>
@@ -362,7 +366,7 @@ export default function JobsPage() {
                   {inspectingJobMatch.breakdown.matched_required_skills.map((s) => (
                     <div
                       key={s}
-                      className="p-2 rounded bg-emerald-50 text-emerald-800 text-xs border border-emerald-200 font-medium"
+                      className="p-2 rounded-lg bg-emerald-50 text-emerald-800 text-xs border border-emerald-200 font-medium"
                     >
                       {s}
                     </div>
@@ -374,15 +378,15 @@ export default function JobsPage() {
               </div>
 
               <div className="space-y-2">
-                <h5 className="text-xs font-bold text-amber-800 flex items-center gap-1.5">
-                  <AlertCircle className="w-4 h-4 text-amber-600" />
+                <h5 className="text-xs font-bold text-[#EC4899] flex items-center gap-1.5">
+                  <AlertCircle className="w-4 h-4 text-[#EC4899]" />
                   Skill Gaps ({inspectingJobMatch.breakdown.missing_required_skills.length})
                 </h5>
                 <div className="space-y-1">
                   {inspectingJobMatch.breakdown.missing_required_skills.map((s) => (
                     <div
                       key={s}
-                      className="p-2 rounded bg-amber-50 text-amber-800 text-xs border border-amber-200 font-medium"
+                      className="p-2 rounded-lg bg-pink-50 text-[#EC4899] text-xs border border-pink-200 font-medium"
                     >
                       {s}
                     </div>
@@ -401,12 +405,12 @@ export default function JobsPage() {
                 Eligibility Check
               </h5>
               {inspectingJobMatch.breakdown.eligibility_passed ? (
-                <div className="p-3 rounded-lg bg-emerald-50 text-emerald-800 text-xs border border-emerald-200 flex items-center gap-2">
+                <div className="p-3 rounded-xl bg-emerald-50 text-emerald-800 text-xs border border-emerald-200 flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                   Meets minimum experience baseline for this role.
                 </div>
               ) : (
-                <div className="p-3 rounded-lg bg-amber-50 text-amber-800 text-xs border border-amber-200 space-y-1">
+                <div className="p-3 rounded-xl bg-amber-50 text-amber-800 text-xs border border-amber-200 space-y-1">
                   <div className="font-semibold flex items-center gap-2">
                     <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
                     Experience Gap Detected
@@ -432,7 +436,7 @@ export default function JobsPage() {
           maxWidth="md"
         >
           <form onSubmit={handleApplySubmit} className="space-y-4">
-            <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-200 text-xs space-y-1">
+            <div className="p-3.5 rounded-xl bg-[#F8F7FF] border border-slate-200 text-xs space-y-1">
               <div>
                 Company: <strong>{applyingJob.company_name}</strong>
               </div>
@@ -453,7 +457,7 @@ export default function JobsPage() {
                 value={applicationNotes}
                 onChange={(e) => setApplicationNotes(e.target.value)}
                 placeholder="Highlight relevant projects or engineering experience..."
-                className="w-full p-3 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 text-xs text-slate-900"
+                className="w-full p-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#06B6D4] text-xs text-slate-900"
               />
             </div>
 
@@ -461,13 +465,13 @@ export default function JobsPage() {
               <button
                 type="button"
                 onClick={() => setApplyingJob(null)}
-                className="px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100"
+                className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="inline-flex items-center gap-1.5 px-5 py-2 rounded-lg bg-blue-600 text-white font-semibold text-xs hover:bg-blue-700"
+                className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-gradient-to-r from-[#06B6D4] to-[#4361EE] text-white font-semibold text-xs hover:brightness-110"
               >
                 <Send className="w-3.5 h-3.5" />
                 Submit Application

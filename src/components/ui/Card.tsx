@@ -9,7 +9,7 @@ export function Card({
   return (
     <div
       className={clsx(
-        'bg-white rounded-2xl border border-slate-200/90 shadow-[0_1px_2px_rgba(15,23,42,0.03),0_4px_16px_rgba(15,23,42,0.03)]',
+        'bg-white rounded-2xl border border-slate-200/80 shadow-[0_2px_10px_rgba(67,97,238,0.04)] hover:shadow-[0_8px_28px_rgba(67,97,238,0.08)] transition-all duration-200',
         className
       )}
       {...props}

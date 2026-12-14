@@ -67,22 +67,24 @@ export default function CareerAdvisorPage() {
   };
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
-      <div className="space-y-2">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200">
-          <Sparkles className="w-3.5 h-3.5 text-blue-600" />
+    <div className="max-w-6xl mx-auto px-4 sm:px-8 py-8 space-y-8">
+      {/* Purple & Pink Identity Header */}
+      <div className="rounded-2xl bg-gradient-to-r from-[#7B2FF7] via-[#9333EA] to-[#EC4899] text-white p-6 sm:p-8 shadow-[0_10px_28px_rgba(123,47,247,0.22)] space-y-2 relative overflow-hidden">
+        <div className="pointer-events-none absolute -right-12 -bottom-12 w-56 h-56 rounded-full bg-white/15 blur-2xl" />
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/15 text-white border border-white/20">
+          <Sparkles className="w-3.5 h-3.5" />
           Career Intelligence
         </div>
-        <h1 className="text-3xl font-bold tracking-tight text-slate-900">
-          Career Advisor
+        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight relative z-10">
+          AI Career Advisor
         </h1>
-        <p className="text-sm text-slate-600 max-w-2xl">
+        <p className="text-xs sm:text-sm text-pink-100 max-w-2xl relative z-10">
           Ask questions about skill gaps, role transitions, or portfolio projects. Recommendations are grounded in indexed occupational standards and technical architecture guides.
         </p>
       </div>
 
       {/* Prompt Card */}
-      <div className="bg-white rounded-xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+      <div className="bg-white rounded-2xl p-6 sm:p-8 border border-[#7B2FF7]/20 shadow-[0_2px_12px_rgba(123,47,247,0.05)] space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
           <div>
             <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
@@ -95,7 +97,7 @@ export default function CareerAdvisorPage() {
           <select
             value={selectedTargetRole}
             onChange={(e) => setSelectedTargetRole(e.target.value)}
-            className="px-3.5 py-2 rounded-lg border border-slate-300 text-xs font-semibold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-800 bg-[#F8F7FF] focus:outline-none focus:ring-2 focus:ring-[#7B2FF7]/40"
           >
             <option value="Junior AI Engineer">Junior AI Engineer (RAG &amp; LLM Systems)</option>
             <option value="Full-Stack AI Application Engineer">Full-Stack AI Application Engineer</option>
@@ -114,7 +116,7 @@ export default function CareerAdvisorPage() {
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
             placeholder="Ask about technical prerequisites, missing skills, or recommended projects..."
-            className="w-full p-3.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm text-slate-900 bg-white"
+            className="w-full p-3.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#7B2FF7]/40 focus:border-[#7B2FF7] text-sm text-slate-900 bg-[#F8F7FF]/50"
           />
 
           <div className="flex justify-end sm:justify-start">
@@ -122,7 +124,7 @@ export default function CareerAdvisorPage() {
               type="button"
               onClick={() => handleAsk()}
               disabled={isLoading || !question.trim()}
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-blue-600 text-white font-semibold text-xs hover:bg-blue-700 disabled:opacity-50 transition-colors"
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#7B2FF7] to-[#EC4899] text-white font-semibold text-xs hover:brightness-110 shadow-[0_4px_14px_rgba(123,47,247,0.28)] disabled:opacity-50 transition-all"
             >
               {isLoading ? (
                 <>
@@ -150,7 +152,7 @@ export default function CareerAdvisorPage() {
                   setQuestion(sq);
                   handleAsk(sq);
                 }}
-                className="text-xs px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors text-left"
+                className="text-xs px-3 py-1.5 rounded-lg bg-[#F8F7FF] text-[#5B21B6] border border-[#7B2FF7]/15 hover:bg-[#7B2FF7]/10 transition-colors text-left"
               >
                 {sq}
               </button>
@@ -159,7 +161,7 @@ export default function CareerAdvisorPage() {
         </div>
 
         {error && (
-          <div className="p-3.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs">
+          <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs">
             {error}
           </div>
         )}
@@ -167,7 +169,7 @@ export default function CareerAdvisorPage() {
 
       {/* Results */}
       {adviceResult && (
-        <div className="bg-white rounded-xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-8">
+        <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-[0_4px_20px_rgba(123,47,247,0.06)] space-y-8">
           <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
             <span className="text-xs font-semibold uppercase tracking-wider text-slate-700">
               Guidance for {selectedTargetRole}
@@ -178,21 +180,21 @@ export default function CareerAdvisorPage() {
             </span>
           </div>
 
-          <div className="text-slate-800 text-sm leading-relaxed whitespace-pre-line bg-slate-50 p-6 rounded-xl border border-slate-200">
+          <div className="text-slate-800 text-sm leading-relaxed whitespace-pre-line bg-[#F8F7FF] p-6 rounded-xl border border-[#7B2FF7]/15">
             {adviceResult.answer}
           </div>
 
           {adviceResult.missing_skills.length > 0 && (
             <div>
               <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-700 mb-3 flex items-center gap-2">
-                <Target className="w-4 h-4 text-amber-600" />
+                <Target className="w-4 h-4 text-[#EC4899]" />
                 Skill Gaps for {selectedTargetRole}
               </h3>
               <div className="flex flex-wrap gap-2">
                 {adviceResult.missing_skills.map((skill) => (
                   <span
                     key={skill}
-                    className="px-3 py-1 rounded-md bg-amber-50 text-amber-800 text-xs font-semibold border border-amber-200"
+                    className="px-3 py-1 rounded-lg bg-pink-50 text-[#EC4899] text-xs font-semibold border border-pink-200"
                   >
                     {skill}
                   </span>
@@ -204,27 +206,27 @@ export default function CareerAdvisorPage() {
           {adviceResult.recommended_projects.length > 0 && (
             <div>
               <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-700 mb-3 flex items-center gap-2">
-                <Lightbulb className="w-4 h-4 text-blue-600" />
+                <Lightbulb className="w-4 h-4 text-[#7B2FF7]" />
                 Recommended Portfolio Projects
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {adviceResult.recommended_projects.map((proj, idx) => (
                   <div
                     key={idx}
-                    className="p-5 rounded-xl border border-slate-200 bg-slate-50 space-y-3"
+                    className="p-5 rounded-xl border border-[#7B2FF7]/20 bg-[#F8F7FF]/60 space-y-3"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <h4 className="font-bold text-slate-900 text-sm">{proj.title}</h4>
-                      <span className="text-[10px] bg-blue-50 text-blue-700 border border-blue-200 px-2 py-0.5 rounded font-semibold shrink-0">
+                      <span className="text-[10px] bg-[#7B2FF7]/10 text-[#7B2FF7] border border-[#7B2FF7]/20 px-2 py-0.5 rounded-md font-semibold shrink-0">
                         {proj.difficulty}
                       </span>
                     </div>
                     <p className="text-xs text-slate-600 leading-relaxed">{proj.description}</p>
-                    <div className="flex flex-wrap gap-1.5 pt-2 border-t border-slate-200">
+                    <div className="flex flex-wrap gap-1.5 pt-2 border-t border-slate-200/70">
                       {proj.skills_demonstrated.map((s) => (
                         <span
                           key={s}
-                          className="px-2 py-0.5 rounded bg-white text-slate-700 text-[11px] font-medium border border-slate-200"
+                          className="px-2 py-0.5 rounded-md bg-white text-slate-700 text-[11px] font-medium border border-slate-200"
                         >
                           {s}
                         </span>
@@ -238,19 +240,19 @@ export default function CareerAdvisorPage() {
 
           <div>
             <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-700 mb-3 flex items-center gap-2">
-              <FileCheck2 className="w-4 h-4 text-blue-600" />
+              <FileCheck2 className="w-4 h-4 text-[#4361EE]" />
               Referenced Sources ({adviceResult.citations.length})
             </h3>
             <div className="space-y-2">
               {adviceResult.citations.map((cite) => (
                 <div
                   key={cite.source_id}
-                  className="p-3.5 rounded-lg border border-slate-200 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
+                  className="p-3.5 rounded-xl border border-slate-200 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
                 >
                   <div className="space-y-0.5">
                     <div className="font-semibold text-slate-900 flex items-center gap-2">
                       <span>{cite.title}</span>
-                      <span className="text-[10px] uppercase font-semibold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">
+                      <span className="text-[10px] uppercase font-semibold text-[#7B2FF7] bg-[#7B2FF7]/10 px-1.5 py-0.5 rounded">
                         {cite.source_type}
                       </span>
                     </div>
@@ -262,7 +264,7 @@ export default function CareerAdvisorPage() {
                       href={cite.url}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1 text-blue-600 hover:underline font-semibold shrink-0"
+                      className="inline-flex items-center gap-1 text-[#4361EE] hover:text-[#7B2FF7] hover:underline font-semibold shrink-0"
                     >
                       View Source <ExternalLink className="w-3 h-3" />
                     </a>
