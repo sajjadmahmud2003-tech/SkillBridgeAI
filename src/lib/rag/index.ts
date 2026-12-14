@@ -6,7 +6,8 @@ import {
 } from '@/types';
 import { DEMO_RAG_CORPUS, DEMO_LEARNING_RESOURCES } from '@/lib/demo-data';
 import { GoogleGenerativeAI } from '@google/generative-ai';
-import { createClient } from '@/lib/supabase/client';
+import { createClient as createServerClient } from '@/lib/supabase/server';
+import { createClient as createBrowserClient } from '@/lib/supabase/client';
 
 export interface DocumentChunk {
   id: string;
@@ -125,7 +126,12 @@ export async function retrieveRelevantChunks(
   geminiApiKey?: string
 ): Promise<Array<DocumentChunk & { similarity: number }>> {
   // If Supabase is connected with pgvector RPC:
-  const supabase = createClient();
+  let supabase = null;
+  try {
+    supabase = createServerClient();
+  } catch {
+    supabase = createBrowserClient();
+  }
   const apiKey = geminiApiKey || process.env.GEMINI_API_KEY;
 
   if (supabase && apiKey && !apiKey.includes('your-gemini')) {

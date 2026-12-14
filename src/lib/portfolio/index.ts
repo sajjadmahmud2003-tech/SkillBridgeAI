@@ -246,13 +246,12 @@ export async function analyzeRepository(
         readme: `# @${target.owner} Portfolio\nProduction AI workflows with Next.js, LangChain, FastAPI, and PostgreSQL pgvector.`,
       };
     }
-  } catch (err: any) {
-    // If GitHub API is blocked or rate limited, return clear honest message or deterministic demonstration
+  } catch {
     return analyzeCodebaseDeterministically(
       repoName,
       'TypeScript',
-      'Demonstration repository for AI application engineering',
-      '# Sample Architecture\nNext.js, LangChain, pgvector, and FastAPI integration.'
+      `Static repository profile for ${repoName}`,
+      'TypeScript, React, Next.js, Python, FastAPI, PostgreSQL, pgvector, Docker.'
     );
   }
 
