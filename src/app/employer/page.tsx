@@ -2,8 +2,10 @@
 
 import React, { useState, useEffect } from 'react';
 import { useApp } from '@/context/AppContext';
+import { useToast } from '@/components/ui/Toast';
 import { StageBadge, VerificationBadge } from '@/components/ui/Badge';
 import { Modal } from '@/components/ui/Modal';
+import { Button } from '@/components/ui/Button';
 import { ApplicationStage, JobApplication } from '@/types';
 import { Building2, Plus, Eye, ArrowRight } from 'lucide-react';
 
@@ -18,6 +20,7 @@ export default function EmployerDashboardPage() {
     allProfiles,
     allCandidateSkills,
   } = useApp();
+  const { toast } = useToast();
 
   const [selectedJobId, setSelectedJobId] = useState<string>(jobs[0]?.id || '');
   const [inspectingApplication, setInspectingApplication] = useState<JobApplication | null>(null);
@@ -94,49 +97,47 @@ export default function EmployerDashboardPage() {
       ],
     });
 
+    toast({ title: 'Role published', description: jobTitle, variant: 'success' });
     setIsCreatingJob(false);
     setJobTitle('');
     setJobDescription('');
   };
 
+  const handleStageAdvance = (appId: string, nextStage: ApplicationStage) => {
+    updateApplicationStatus(appId, nextStage);
+    toast({ title: `Moved to ${nextStage}`, variant: 'info' });
+  };
+
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-8 py-8 space-y-8">
-      {/* Indigo & Blue Identity Header */}
-      <div className="rounded-2xl bg-gradient-to-r from-[#5B21B6] via-[#4361EE] to-[#2563EB] text-white p-6 sm:p-8 shadow-[0_10px_28px_rgba(91,33,182,0.22)] flex flex-col md:flex-row md:items-center justify-between gap-6 relative overflow-hidden">
-        <div className="pointer-events-none absolute -right-10 -top-10 w-52 h-52 rounded-full bg-[#06B6D4]/20 blur-2xl" />
-        <div className="space-y-2 relative z-10">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/15 text-white border border-white/20">
+    <div className="max-w-7xl mx-auto px-4 sm:px-8 py-8 space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="space-y-1">
+          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-elevated border border-hairline font-mono text-[11px] text-accent-cyan">
             <Building2 className="w-3.5 h-3.5" />
-            Employer ATS
+            <span>Employer ATS</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
-            Recruitment Pipeline &amp; Candidate Review
+          <h1 className="text-3xl font-bold tracking-tight text-ink-primary">
+            Recruitment Pipeline
           </h1>
-          <p className="text-xs sm:text-sm text-indigo-100 max-w-xl">
-            Evaluate applicants using verified repository evidence and manage stage transitions across open roles.
-          </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setIsCreatingJob(true)}
-          className="relative z-10 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white text-[#5B21B6] font-semibold text-xs hover:bg-slate-100 shadow-sm transition-all shrink-0"
-        >
+        <Button type="button" onClick={() => setIsCreatingJob(true)}>
           <Plus className="w-4 h-4" />
           Post New Opening
-        </button>
+        </Button>
       </div>
 
-      {/* Job Selector */}
-      <div className="bg-white rounded-2xl p-5 border border-[#5B21B6]/20 shadow-[0_2px_12px_rgba(91,33,182,0.05)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      {/* Role Selector */}
+      <div className="rounded-card bg-surface border border-hairline p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-3">
-          <label className="text-xs font-semibold uppercase tracking-wider text-slate-500 shrink-0">
-            Active Role:
+          <label className="font-mono text-[11px] uppercase tracking-wider text-ink-muted">
+            Role
           </label>
           <select
             value={selectedJobId}
             onChange={(e) => setSelectedJobId(e.target.value)}
-            className="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-900 bg-[#F8F7FF] focus:outline-none focus:ring-2 focus:ring-[#4361EE]/40 max-w-md truncate"
+            aria-label="Select active job pipeline"
+            className="px-3.5 py-2 rounded-xl bg-base border border-hairline text-xs font-medium text-ink-primary focus:outline-none focus:border-accent-cyan/60 max-w-md truncate"
           >
             {jobs.map((job) => (
               <option key={job.id} value={job.id}>
@@ -148,46 +149,44 @@ export default function EmployerDashboardPage() {
             <button
               type="button"
               onClick={() => toggleJobActive(selectedJob.id)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors ${
+              className={`px-3 py-1.5 rounded-lg font-mono text-[11px] border transition-colors ${
                 selectedJob.is_active
-                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
-                  : 'bg-slate-100 text-slate-600 border-slate-300 hover:bg-slate-200'
+                  ? 'bg-cyan-500/10 text-accent-cyan border-cyan-500/25'
+                  : 'bg-elevated text-ink-muted border-hairline'
               }`}
             >
-              {selectedJob.is_active ? 'Status: Active' : 'Status: Closed'}
+              {selectedJob.is_active ? 'Active' : 'Closed'}
             </button>
           )}
         </div>
 
-        <div className="flex items-center gap-4 text-xs text-slate-500">
+        <div className="font-mono text-xs text-ink-muted flex items-center gap-4">
           <span>
-            Applicants: <strong className="text-[#4361EE]">{jobApplications.length}</strong>
+            Applicants: <strong className="text-ink-primary">{jobApplications.length}</strong>
           </span>
-          <span>·</span>
           <span>
-            Required Skills:{' '}
-            <strong className="text-[#5B21B6]">
+            Required:{' '}
+            <strong className="text-ink-primary">
               {selectedJob?.skills.filter((s) => s.is_required).length || 0}
             </strong>
           </span>
         </div>
       </div>
 
-      {/* Kanban Board */}
+      {/* Kanban */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
         {pipelineStages.map((stage) => {
           const stageApps = jobApplications.filter((a) => a.status === stage);
-
           return (
             <div
               key={stage}
-              className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-[0_2px_10px_rgba(67,97,238,0.03)] flex flex-col min-h-[400px]"
+              className="rounded-card bg-surface border border-hairline p-4 flex flex-col min-h-[380px]"
             >
-              <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-3">
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-700">
+              <div className="flex items-center justify-between pb-3 border-b border-hairline mb-3">
+                <span className="font-mono text-[11px] uppercase tracking-wider text-ink-secondary font-semibold">
                   {stage}
                 </span>
-                <span className="w-5 h-5 rounded-full bg-[#F8F7FF] border border-[#4361EE]/20 text-[#4361EE] text-xs font-bold flex items-center justify-center">
+                <span className="w-5 h-5 rounded-md bg-elevated border border-hairline font-mono text-[11px] text-accent-cyan flex items-center justify-center">
                   {stageApps.length}
                 </span>
               </div>
@@ -200,26 +199,26 @@ export default function EmployerDashboardPage() {
                   return (
                     <div
                       key={app.id}
-                      className="p-3.5 bg-[#F8F7FF]/70 rounded-xl border border-slate-200/80 hover:border-[#4361EE]/40 hover:bg-white transition-all space-y-2.5 shadow-xs"
+                      className="p-3.5 rounded-xl bg-elevated/70 border border-hairline hover:border-accent-cyan/35 transition-colors space-y-2.5"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <div className="font-bold text-xs text-slate-900 truncate">
+                        <div className="font-semibold text-xs text-ink-primary truncate">
                           {candidate?.full_name || 'Candidate'}
                         </div>
-                        <span className="text-[10px] font-bold bg-[#4361EE]/10 text-[#4361EE] border border-[#4361EE]/20 px-1.5 py-0.5 rounded-md shrink-0">
+                        <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-cyan-500/10 text-accent-cyan border border-cyan-500/20 shrink-0">
                           {app.match_score}%
                         </span>
                       </div>
 
-                      <div className="text-[11px] text-slate-500 truncate">
+                      <div className="text-[11px] text-ink-muted truncate">
                         {candidate?.headline || 'Engineering Candidate'}
                       </div>
 
-                      <div className="pt-2 border-t border-slate-200/70 flex items-center justify-between text-[11px]">
+                      <div className="pt-2 border-t border-hairline flex items-center justify-between text-[11px]">
                         <button
                           type="button"
                           onClick={() => setInspectingApplication(app)}
-                          className="text-[#4361EE] hover:text-[#7B2FF7] hover:underline font-semibold flex items-center gap-1"
+                          className="text-accent-cyan hover:underline font-medium inline-flex items-center gap-1"
                         >
                           <Eye className="w-3 h-3" />
                           Review
@@ -228,8 +227,8 @@ export default function EmployerDashboardPage() {
                         {stage === 'Applied' && (
                           <button
                             type="button"
-                            onClick={() => updateApplicationStatus(app.id, 'Assessment')}
-                            className="text-[#7B2FF7] hover:text-[#5B21B6] font-semibold inline-flex items-center gap-1"
+                            onClick={() => handleStageAdvance(app.id, 'Assessment')}
+                            className="font-mono text-[11px] text-indigo-300 hover:text-ink-primary inline-flex items-center gap-1"
                           >
                             Assess <ArrowRight className="w-3 h-3" />
                           </button>
@@ -237,8 +236,8 @@ export default function EmployerDashboardPage() {
                         {stage === 'Assessment' && (
                           <button
                             type="button"
-                            onClick={() => updateApplicationStatus(app.id, 'Interview')}
-                            className="text-amber-600 hover:text-amber-800 font-semibold inline-flex items-center gap-1"
+                            onClick={() => handleStageAdvance(app.id, 'Interview')}
+                            className="font-mono text-[11px] text-amber-300 hover:text-ink-primary inline-flex items-center gap-1"
                           >
                             Interview <ArrowRight className="w-3 h-3" />
                           </button>
@@ -246,8 +245,8 @@ export default function EmployerDashboardPage() {
                         {stage === 'Interview' && (
                           <button
                             type="button"
-                            onClick={() => updateApplicationStatus(app.id, 'Offer')}
-                            className="text-emerald-600 hover:text-emerald-800 font-semibold inline-flex items-center gap-1"
+                            onClick={() => handleStageAdvance(app.id, 'Offer')}
+                            className="font-mono text-[11px] text-emerald-300 hover:text-ink-primary inline-flex items-center gap-1"
                           >
                             Offer <ArrowRight className="w-3 h-3" />
                           </button>
@@ -256,9 +255,10 @@ export default function EmployerDashboardPage() {
                     </div>
                   );
                 })}
-
                 {stageApps.length === 0 && (
-                  <div className="text-center py-10 text-[11px] text-slate-400">No candidates</div>
+                  <div className="text-center py-10 font-mono text-[11px] text-ink-muted">
+                    Empty
+                  </div>
                 )}
               </div>
             </div>
@@ -271,7 +271,7 @@ export default function EmployerDashboardPage() {
         <Modal
           isOpen={Boolean(inspectingApplication)}
           onClose={() => setInspectingApplication(null)}
-          title="Applicant Competency Dossier"
+          title="Applicant Dossier"
           maxWidth="lg"
         >
           {(() => {
@@ -283,24 +283,19 @@ export default function EmployerDashboardPage() {
             );
 
             return (
-              <div className="space-y-6">
-                <div className="flex items-center justify-between p-4 rounded-xl bg-gradient-to-r from-[#F8F7FF] to-indigo-50/70 border border-[#4361EE]/20">
+              <div className="space-y-5">
+                <div className="p-4 rounded-xl bg-elevated border border-hairline flex items-center justify-between">
                   <div>
-                    <h3 className="font-bold text-base text-slate-900">
+                    <h3 className="font-semibold text-base text-ink-primary">
                       {candidate?.full_name || 'Candidate'}
                     </h3>
-                    <p className="text-xs text-slate-500">{candidate?.headline}</p>
-                    <div className="text-xs text-slate-500 mt-1">
-                      {candidate?.location || 'Remote'} · {candidate?.experience_years ?? 0} years
-                      experience
+                    <p className="text-xs text-ink-secondary">{candidate?.headline}</p>
+                    <div className="font-mono text-[11px] text-ink-muted mt-1">
+                      {candidate?.location || 'Remote'} · {candidate?.experience_years ?? 0}y exp
                     </div>
                   </div>
-
                   <div className="text-right space-y-1">
-                    <span className="text-[10px] font-semibold uppercase text-[#4361EE] block">
-                      Compatibility
-                    </span>
-                    <div className="text-2xl font-extrabold bg-gradient-to-r from-[#4361EE] to-[#7B2FF7] bg-clip-text text-transparent">
+                    <div className="font-mono text-2xl font-bold text-accent-cyan">
                       {inspectingApplication.match_score}%
                     </div>
                     <StageBadge stage={inspectingApplication.status} />
@@ -308,58 +303,47 @@ export default function EmployerDashboardPage() {
                 </div>
 
                 {inspectingApplication.notes && (
-                  <div>
-                    <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">
-                      Application Note
-                    </h4>
-                    <p className="text-xs text-slate-700 bg-[#F8F7FF] p-3 rounded-xl border border-slate-200">
-                      {inspectingApplication.notes}
-                    </p>
+                  <div className="p-3.5 rounded-xl bg-base border border-hairline text-xs text-ink-secondary">
+                    {inspectingApplication.notes}
                   </div>
                 )}
 
-                <div>
-                  <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-600 mb-2">
-                    Candidate Skills ({applicantSkills.length})
-                  </h4>
-                  {applicantSkills.length === 0 ? (
-                    <div className="text-xs text-slate-500 bg-[#F8F7FF] p-3 rounded-xl border border-slate-200">
-                      No verified skills attached to this applicant profile yet.
-                    </div>
-                  ) : (
-                    <div className="flex flex-wrap gap-2">
-                      {applicantSkills.map((s) => (
-                        <div
-                          key={s.id}
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-[#F8F7FF] text-slate-800 border border-slate-200"
-                        >
-                          <span>{s.skill_name}</span>
-                          <VerificationBadge level={s.verification_level} showIcon={false} />
-                        </div>
-                      ))}
-                    </div>
-                  )}
+                <div className="space-y-2">
+                  <div className="font-mono text-[11px] uppercase tracking-wider text-ink-muted">
+                    Skills on Record ({applicantSkills.length})
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {applicantSkills.map((s) => (
+                      <div
+                        key={s.id}
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-elevated border border-hairline text-xs text-ink-primary"
+                      >
+                        <span>{s.skill_name}</span>
+                        <VerificationBadge level={s.verification_level} showIcon={false} />
+                      </div>
+                    ))}
+                  </div>
                 </div>
 
-                <div className="pt-4 border-t border-slate-200 space-y-2">
-                  <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-600 mb-2">
-                    Update Pipeline Stage
-                  </h4>
+                <div className="pt-4 border-t border-hairline space-y-2">
+                  <div className="font-mono text-[11px] uppercase tracking-wider text-ink-muted">
+                    Update Stage
+                  </div>
                   <div className="flex flex-wrap gap-2">
                     {pipelineStages.map((st) => (
                       <button
                         key={st}
                         type="button"
                         onClick={() => {
-                          updateApplicationStatus(inspectingApplication.id, st);
+                          handleStageAdvance(inspectingApplication.id, st);
                           setInspectingApplication((prev) =>
                             prev ? { ...prev, status: st } : null
                           );
                         }}
-                        className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ${
+                        className={`px-3 py-1.5 rounded-lg font-mono text-xs border transition-colors ${
                           inspectingApplication.status === st
-                            ? 'bg-gradient-to-r from-[#5B21B6] to-[#4361EE] text-white border-transparent shadow-sm'
-                            : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
+                            ? 'bg-accent-cyan/15 border-accent-cyan/40 text-accent-cyan'
+                            : 'bg-base border-hairline text-ink-secondary hover:text-ink-primary'
                         }`}
                       >
                         {st}
@@ -378,142 +362,128 @@ export default function EmployerDashboardPage() {
         <Modal
           isOpen={isCreatingJob}
           onClose={() => setIsCreatingJob(false)}
-          title="Post Engineering Opening"
+          title="Post New Opening"
           maxWidth="lg"
         >
           <form onSubmit={handleCreateJob} className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Job Title</label>
+                <label className="block font-mono text-[10px] uppercase tracking-wider text-ink-muted mb-1">
+                  Job Title
+                </label>
                 <input
                   type="text"
                   value={jobTitle}
                   onChange={(e) => setJobTitle(e.target.value)}
-                  placeholder="Senior Machine Learning Engineer"
-                  className="w-full p-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-[#4361EE]"
+                  placeholder="Senior ML Engineer"
+                  className="w-full p-2.5 rounded-xl bg-base border border-hairline text-xs text-ink-primary"
                   required
                 />
               </div>
-
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Company Name
+                <label className="block font-mono text-[10px] uppercase tracking-wider text-ink-muted mb-1">
+                  Company
                 </label>
                 <input
                   type="text"
                   value={companyName}
                   onChange={(e) => setCompanyName(e.target.value)}
-                  className="w-full p-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-[#4361EE]"
+                  className="w-full p-2.5 rounded-xl bg-base border border-hairline text-xs text-ink-primary"
                   required
                 />
               </div>
-
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Location</label>
+                <label className="block font-mono text-[10px] uppercase tracking-wider text-ink-muted mb-1">
+                  Location
+                </label>
                 <input
                   type="text"
                   value={jobLocation}
                   onChange={(e) => setJobLocation(e.target.value)}
-                  className="w-full p-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-[#4361EE]"
+                  className="w-full p-2.5 rounded-xl bg-base border border-hairline text-xs text-ink-primary"
                   required
                 />
               </div>
-
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block font-mono text-[10px] uppercase tracking-wider text-ink-muted mb-1">
                   Work Policy
                 </label>
                 <select
                   value={remotePolicy}
                   onChange={(e) => setRemotePolicy(e.target.value as 'remote' | 'hybrid' | 'onsite')}
-                  className="w-full p-2.5 rounded-xl border border-slate-300 text-xs bg-white"
+                  className="w-full p-2.5 rounded-xl bg-base border border-hairline text-xs text-ink-primary"
                 >
                   <option value="remote">Global Remote</option>
                   <option value="hybrid">Hybrid</option>
                   <option value="onsite">Onsite</option>
                 </select>
               </div>
-
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block font-mono text-[10px] uppercase tracking-wider text-ink-muted mb-1">
                   Salary Range
                 </label>
                 <input
                   type="text"
                   value={salaryRange}
                   onChange={(e) => setSalaryRange(e.target.value)}
-                  placeholder="$140,000 - $175,000"
-                  className="w-full p-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-[#4361EE]"
+                  className="w-full p-2.5 rounded-xl bg-base border border-hairline text-xs text-ink-primary"
                 />
               </div>
-
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Minimum Years Experience
+                <label className="block font-mono text-[10px] uppercase tracking-wider text-ink-muted mb-1">
+                  Min Exp (Years)
                 </label>
                 <input
                   type="number"
                   min={0}
                   value={minExpYears}
                   onChange={(e) => setMinExpYears(Number(e.target.value))}
-                  className="w-full p-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-[#4361EE]"
+                  className="w-full p-2.5 rounded-xl bg-base border border-hairline text-xs text-ink-primary"
                 />
               </div>
-
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Required Skills (comma-separated)
+                <label className="block font-mono text-[10px] uppercase tracking-wider text-ink-muted mb-1">
+                  Required Skills
                 </label>
                 <input
                   type="text"
                   value={requiredSkillsInput}
                   onChange={(e) => setRequiredSkillsInput(e.target.value)}
-                  className="w-full p-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-[#4361EE]"
+                  className="w-full p-2.5 rounded-xl bg-base border border-hairline text-xs text-ink-primary"
                   required
                 />
               </div>
-
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Preferred Skills (comma-separated)
+                <label className="block font-mono text-[10px] uppercase tracking-wider text-ink-muted mb-1">
+                  Preferred Skills
                 </label>
                 <input
                   type="text"
                   value={preferredSkillsInput}
                   onChange={(e) => setPreferredSkillsInput(e.target.value)}
-                  className="w-full p-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-[#4361EE]"
+                  className="w-full p-2.5 rounded-xl bg-base border border-hairline text-xs text-ink-primary"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Role Description &amp; Responsibilities
+              <label className="block font-mono text-[10px] uppercase tracking-wider text-ink-muted mb-1">
+                Description
               </label>
               <textarea
                 rows={4}
                 value={jobDescription}
                 onChange={(e) => setJobDescription(e.target.value)}
-                placeholder="Describe technical responsibilities, architecture scope, and team collaboration..."
-                className="w-full p-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-[#4361EE]"
+                className="w-full p-2.5 rounded-xl bg-base border border-hairline text-xs text-ink-primary"
                 required
               />
             </div>
 
-            <div className="flex justify-end gap-3 pt-2">
-              <button
-                type="button"
-                onClick={() => setIsCreatingJob(false)}
-                className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100"
-              >
+            <div className="flex justify-end gap-2.5 pt-2">
+              <Button type="button" variant="ghost" onClick={() => setIsCreatingJob(false)}>
                 Cancel
-              </button>
-              <button
-                type="submit"
-                className="px-5 py-2 rounded-xl bg-gradient-to-r from-[#5B21B6] to-[#4361EE] text-white font-semibold text-xs hover:brightness-110"
-              >
-                Publish Role
-              </button>
+              </Button>
+              <Button type="submit">Publish Role</Button>
             </div>
           </form>
         </Modal>

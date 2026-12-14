@@ -4,46 +4,45 @@ import { Code2, ShieldCheck } from 'lucide-react';
 
 export function Footer() {
   return (
-    <footer className="bg-slate-950 text-slate-400 border-t border-slate-800/80 text-sm relative overflow-hidden">
-      <div className="h-[2px] w-full bg-gradient-to-r from-[#4361EE] via-[#7B2FF7] to-[#EC4899]" />
+    <footer className="bg-base text-ink-secondary border-t border-hairline text-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-10">
           <div className="space-y-3 md:col-span-1">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#4361EE] via-[#7B2FF7] to-[#EC4899] flex items-center justify-center text-white">
-                <Code2 className="w-4 h-4" />
+              <div className="w-7 h-7 rounded-lg bg-elevated border border-hairline flex items-center justify-center">
+                <Code2 className="w-3.5 h-3.5 text-accent-cyan" />
               </div>
-              <span className="text-lg font-bold text-white tracking-tight">
-                SkillBridge <span className="text-[#06B6D4]">AI</span>
+              <span className="text-sm font-semibold text-ink-primary tracking-tight">
+                SkillBridge <span className="font-mono text-accent-cyan">AI</span>
               </span>
             </div>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              Connecting software engineers with global teams through repository evidence, explainable matching, and structured career guidance.
+            <p className="text-xs text-ink-muted leading-relaxed">
+              Skills you can prove, not just claim. GitHub repository verification and deterministic matching for global engineering teams.
             </p>
           </div>
 
           <div>
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-200 mb-3">
-              For Candidates
+            <h4 className="font-mono text-[11px] uppercase tracking-wider text-ink-primary mb-3">
+              Candidates
             </h4>
             <ul className="space-y-2 text-xs">
               <li>
-                <Link href="/analyzer" className="hover:text-[#06B6D4] transition-colors">
+                <Link href="/analyzer" className="hover:text-ink-primary transition-colors">
                   Portfolio Analyzer
                 </Link>
               </li>
               <li>
-                <Link href="/jobs" className="hover:text-[#06B6D4] transition-colors">
+                <Link href="/jobs" className="hover:text-ink-primary transition-colors">
                   Job Marketplace
                 </Link>
               </li>
               <li>
-                <Link href="/advisor" className="hover:text-[#06B6D4] transition-colors">
+                <Link href="/advisor" className="hover:text-ink-primary transition-colors">
                   Career Advisor
                 </Link>
               </li>
               <li>
-                <Link href="/roadmap" className="hover:text-[#06B6D4] transition-colors">
+                <Link href="/roadmap" className="hover:text-ink-primary transition-colors">
                   Learning Roadmap
                 </Link>
               </li>
@@ -51,55 +50,55 @@ export function Footer() {
           </div>
 
           <div>
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-200 mb-3">
-              For Employers
+            <h4 className="font-mono text-[11px] uppercase tracking-wider text-ink-primary mb-3">
+              Employers
             </h4>
             <ul className="space-y-2 text-xs">
               <li>
-                <Link href="/employer" className="hover:text-[#06B6D4] transition-colors">
+                <Link href="/employer" className="hover:text-ink-primary transition-colors">
                   ATS Pipeline
                 </Link>
               </li>
               <li>
-                <Link href="/analytics" className="hover:text-[#06B6D4] transition-colors">
-                  Pipeline Analytics
+                <Link href="/analytics" className="hover:text-ink-primary transition-colors">
+                  Analytics
                 </Link>
               </li>
               <li>
-                <Link href="/docs" className="hover:text-[#06B6D4] transition-colors">
-                  System Documentation
+                <Link href="/docs" className="hover:text-ink-primary transition-colors">
+                  Architecture &amp; Docs
                 </Link>
               </li>
               <li>
-                <Link href="/auth" className="hover:text-[#06B6D4] transition-colors">
-                  Sign In / Register
+                <Link href="/auth" className="hover:text-ink-primary transition-colors">
+                  Sign in / Register
                 </Link>
               </li>
             </ul>
           </div>
 
           <div>
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-200 mb-3">
-              Verification Standards
+            <h4 className="font-mono text-[11px] uppercase tracking-wider text-ink-primary mb-3">
+              Verification
             </h4>
-            <div className="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 text-[11px] leading-relaxed text-slate-300">
-              <div className="flex items-center gap-1.5 text-[#06B6D4] font-semibold mb-1">
+            <div className="p-3.5 rounded-card bg-surface border border-hairline text-[11px] leading-relaxed text-ink-secondary">
+              <div className="flex items-center gap-1.5 text-accent-cyan font-medium mb-1">
                 <ShieldCheck className="w-3.5 h-3.5" />
-                Evidence-Based Evaluation
+                Zero-bias deterministic scoring
               </div>
-              Compatibility scores derive from repository artifacts and explicit role criteria without demographic inputs.
+              Scores reflect verified repository evidence and explicit role requirements.
             </div>
           </div>
         </div>
 
-        <div className="pt-8 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-4">
-          <div>© {new Date().getFullYear()} SkillBridge AI. All rights reserved.</div>
+        <div className="pt-8 border-t border-hairline flex flex-col sm:flex-row items-center justify-between text-xs text-ink-muted gap-4">
+          <div className="font-mono">© {new Date().getFullYear()} SkillBridge AI</div>
           <div className="flex items-center gap-6">
-            <Link href="/docs" className="hover:text-slate-300 transition-colors">
-              Architecture &amp; API Docs
+            <Link href="/docs" className="hover:text-ink-primary transition-colors">
+              Architecture
             </Link>
-            <Link href="/auth" className="hover:text-slate-300 transition-colors">
-              Account Access
+            <Link href="/auth" className="hover:text-ink-primary transition-colors">
+              Account
             </Link>
           </div>
         </div>

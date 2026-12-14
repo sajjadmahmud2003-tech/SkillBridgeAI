@@ -1,601 +1,412 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   ShieldCheck,
   ArrowRight,
   Code2,
-  Target,
-  Compass,
+  Github,
   CheckCircle2,
-  Check,
-  Plus,
-  Sparkles,
-  BookOpen,
-  Building2,
+  Terminal,
   Scale,
-  ChevronDown,
-  Lock,
-  Layers,
+  Sparkles,
+  Building2,
 } from 'lucide-react';
-import { calculateJobMatch } from '@/lib/matching';
-import { useApp } from '@/context/AppContext';
-import { CandidateSkill } from '@/types';
+import { ScoreRing } from '@/components/ui/ScoreRing';
+import { SpotlightCard } from '@/components/ui/SpotlightCard';
 
-const FAQ_ITEMS = [
+const DEMO_SCENARIOS = [
   {
-    q: 'How does SkillBridge AI verify technical skills from GitHub?',
-    a: 'When you submit a public GitHub repository URL, the analyzer inspects repository metadata, primary languages, and README documentation via the GitHub REST API v3. Extracted capabilities are tagged as Portfolio-Supported with confidence levels and cited file paths, distinguishing verified work from Self-Reported claims.',
+    url: 'https://github.com/tiangolo/fastapi',
+    repo: 'tiangolo/fastapi',
+    score: 94,
+    skills: [
+      { name: 'Python', conf: '98%' },
+      { name: 'FastAPI', conf: '96%' },
+      { name: 'Pydantic', conf: '93%' },
+      { name: 'Docker', conf: '88%' },
+    ],
+    matchRole: 'Senior Backend AI Engineer · 94% match',
   },
   {
-    q: 'Does SkillBridge AI execute submitted repository code?',
-    a: 'No. All repository inspection is strictly passive. Code and documentation are read as text and metadata only, and strict SSRF host whitelisting restricts requests to github.com.',
+    url: 'https://github.com/vercel/next.js',
+    repo: 'vercel/next.js',
+    score: 92,
+    skills: [
+      { name: 'TypeScript', conf: '99%' },
+      { name: 'Next.js', conf: '97%' },
+      { name: 'React', conf: '95%' },
+      { name: 'Node.js', conf: '90%' },
+    ],
+    matchRole: 'Staff Full-Stack AI Engineer · 92% match',
+  },
+];
+
+const HOW_IT_WORKS_STEPS = [
+  {
+    step: '01',
+    title: 'Connect real repository evidence',
+    body: 'Submit any public GitHub repository. SkillBridge AI inspects metadata, manifests, and README architecture passively without executing untrusted code.',
+    meta: 'SSRF-guarded · Zero RCE · GitHub REST v3',
   },
   {
-    q: 'How is the job compatibility score calculated?',
-    a: 'Compatibility is computed using a deterministic weighted formula: Required Skills Match (55%), Portfolio Evidence Strength (25%), Preferred Skills Match (15%), and Experience Alignment (5%). Every job listing exposes the exact factor breakdown.',
+    step: '02',
+    title: 'Separate proof from self-claims',
+    body: 'Each extracted technology receives a confidence score, file citation, and verification tier—Portfolio-Supported vs. Self-Reported.',
+    meta: 'File-level citations · Confidence meters',
   },
   {
-    q: 'Are candidate demographics used in matching or ranking?',
-    a: 'No. Candidate names, gender, age, and protected attributes are excluded from all scoring calculations. Rankings depend solely on verified technical skills, evidence confidence, and experience.',
-  },
-  {
-    q: 'How do hiring teams use the Employer ATS?',
-    a: 'Employers can publish openings with weighted required and preferred skills, inspect applicant skill dossiers, and advance candidates across Matched, Applied, Assessment, Interview, Offer, and Rejected stages.',
+    step: '03',
+    title: 'Match deterministically',
+    body: 'Roles are ranked using an auditable 4-factor formula (55% required skills, 25% evidence, 15% preferred, 5% experience) with zero demographic bias.',
+    meta: 'Reproducible · Explainable · Auditable',
   },
 ];
 
 export default function LandingPage() {
-  const { jobs } = useApp();
-  const [selectedSkillNames, setSelectedSkillNames] = useState<string[]>([
-    'Python',
-    'LangChain',
-    'TypeScript',
-  ]);
-  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
+  const [scenarioIdx, setScenarioIdx] = useState(0);
+  const [typedChars, setTypedChars] = useState(0);
+  const [phase, setPhase] = useState<'typing' | 'scanning' | 'verified'>('typing');
+  const [isTabVisible, setIsTabVisible] = useState(true);
+  const [activeStoryStep, setActiveStoryStep] = useState(0);
 
-  const availableSkills = [
-    'Python',
-    'LangChain',
-    'Vector Databases (pgvector)',
-    'FastAPI',
-    'React',
-    'TypeScript',
-    'PyTorch',
-    'Docker',
-    'Kubernetes',
-  ];
+  useEffect(() => {
+    const onVisibility = () => setIsTabVisible(!document.hidden);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => document.removeEventListener('visibilitychange', onVisibility);
+  }, []);
 
-  const toggleSkill = (skill: string) => {
-    setSelectedSkillNames((prev) =>
-      prev.includes(skill) ? prev.filter((s) => s !== skill) : [...prev, skill]
-    );
-  };
+  // ~8s looping interactive hero demo, paused when tab hidden
+  useEffect(() => {
+    if (!isTabVisible) return;
 
-  const previewSkills: CandidateSkill[] = selectedSkillNames.map((name, i) => ({
-    id: `prev-${i}`,
-    profile_id: 'preview',
-    skill_name: name,
-    category: 'ai_ml',
-    verification_level: 'Portfolio-Supported',
-    confidence: 0.92,
-  }));
+    const current = DEMO_SCENARIOS[scenarioIdx];
+    setTypedChars(0);
+    setPhase('typing');
 
-  const targetJob = jobs[0];
-  const previewMatch = targetJob ? calculateJobMatch(targetJob, previewSkills, 3) : null;
+    const typeInterval = setInterval(() => {
+      setTypedChars((prev) => {
+        if (prev >= current.url.length) {
+          clearInterval(typeInterval);
+          return prev;
+        }
+        return prev + 2;
+      });
+    }, 35);
+
+    const scanTimer = setTimeout(() => setPhase('scanning'), 1400);
+    const verifiedTimer = setTimeout(() => setPhase('verified'), 2800);
+    const nextTimer = setTimeout(() => {
+      setScenarioIdx((prev) => (prev + 1) % DEMO_SCENARIOS.length);
+    }, 8000);
+
+    return () => {
+      clearInterval(typeInterval);
+      clearTimeout(scanTimer);
+      clearTimeout(verifiedTimer);
+      clearTimeout(nextTimer);
+    };
+  }, [scenarioIdx, isTabVisible]);
+
+  const scenario = DEMO_SCENARIOS[scenarioIdx];
+  const typedUrl = scenario.url.slice(0, typedChars);
 
   return (
-    <div className="flex flex-col bg-[#F8F7FF] text-slate-900">
+    <div className="bg-base text-ink-primary overflow-x-hidden">
       {/* Hero Section */}
-      <section className="relative overflow-hidden pt-16 pb-20 sm:pt-24 sm:pb-28 bg-gradient-to-b from-[#F8F7FF] via-white to-white border-b border-slate-200/70">
-        {/* Decorative Abstract Shapes */}
-        <div className="pointer-events-none absolute -top-24 -left-24 w-96 h-96 rounded-full bg-[#4361EE]/15 blur-3xl animate-float-slow" />
-        <div className="pointer-events-none absolute top-12 -right-24 w-96 h-96 rounded-full bg-[#7B2FF7]/15 blur-3xl animate-float-slow" />
-        <div className="pointer-events-none absolute bottom-10 left-1/3 w-72 h-72 rounded-full bg-[#06B6D4]/10 blur-3xl" />
+      <section className="relative pt-16 pb-24 sm:pt-24 sm:pb-28 border-b border-hairline overflow-hidden">
+        {/* Subtle Precision Grid + Slow Light */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.035)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.035)_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(ellipse_75%_60%_at_50%_15%,#000_55%,transparent_100%)]"
+        />
+        {isTabVisible && (
+          <motion.div
+            aria-hidden="true"
+            animate={{ x: [-120, 120, -120], opacity: [0.22, 0.35, 0.22] }}
+            transition={{ duration: 16, repeat: Infinity, ease: 'easeInOut' }}
+            className="pointer-events-none absolute -top-32 left-1/2 -translate-x-1/2 w-[560px] h-[280px] rounded-full bg-gradient-to-r from-[#6366F1]/25 via-[#06B6D4]/25 to-transparent blur-[90px]"
+          />
+        )}
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="text-center max-w-3xl mx-auto space-y-6">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold bg-gradient-to-r from-[#4361EE]/10 via-[#7B2FF7]/10 to-[#EC4899]/10 text-[#5B21B6] border border-[#7B2FF7]/20 shadow-xs">
-              <Sparkles className="w-3.5 h-3.5 text-[#7B2FF7]" />
-              <span>Evidence-First Technical Talent Platform</span>
-            </div>
+          <div className="max-w-3xl mx-auto text-center space-y-6">
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.35 }}
+              className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface border border-hairline font-mono text-[11px] text-ink-secondary"
+            >
+              <span className="w-1.5 h-1.5 rounded-full bg-accent-cyan" />
+              <span>Skills you can prove, not just claim.</span>
+            </motion.div>
 
-            <h1 className="text-4xl sm:text-5xl lg:text-[56px] font-extrabold tracking-tight text-slate-900 leading-[1.12]">
-              Hire and get hired on{' '}
-              <span className="bg-gradient-to-r from-[#4361EE] via-[#7B2FF7] to-[#EC4899] bg-clip-text text-transparent">
-                verified code evidence
+            <motion.h1
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, delay: 0.05 }}
+              className="text-4xl sm:text-5xl lg:text-[64px] font-bold tracking-[-0.035em] leading-[1.06] text-ink-primary"
+            >
+              Engineering hiring,{' '}
+              <span className="bg-gradient-to-r from-[#6366F1] to-[#06B6D4] bg-clip-text text-transparent">
+                anchored in code.
               </span>
-              .
-            </h1>
+            </motion.h1>
 
-            <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl mx-auto">
-              SkillBridge AI connects software engineers with global employers by auditing public GitHub repositories, computing explainable compatibility scores, and delivering source-grounded career roadmaps.
-            </p>
+            <motion.p
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, delay: 0.1 }}
+              className="text-base sm:text-lg text-ink-secondary max-w-2xl mx-auto leading-relaxed"
+            >
+              Verify technical skills from public GitHub repositories, score job compatibility with deterministic math, and plan transitions grounded in O*NET standards.
+            </motion.p>
 
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 pt-2">
+            {/* Dual CTAs */}
+            <motion.div
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, delay: 0.15 }}
+              className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2"
+            >
               <Link
                 href="/analyzer"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-gradient-to-r from-[#4361EE] to-[#7B2FF7] text-white font-semibold text-sm hover:brightness-110 shadow-[0_6px_20px_rgba(67,97,238,0.32)] hover:-translate-y-0.5 transition-all duration-200"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-[#6366F1] to-[#06B6D4] text-white font-medium text-sm hover:brightness-110 shadow-[0_8px_28px_-6px_rgba(6,182,212,0.5)] hover:-translate-y-0.5 transition-all"
               >
                 <Code2 className="w-4 h-4" />
-                Analyze GitHub Repository
+                I&apos;m a Candidate
                 <ArrowRight className="w-4 h-4" />
               </Link>
 
               <Link
-                href="/jobs"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-white text-slate-800 font-semibold text-sm border border-slate-200 hover:border-[#4361EE]/40 hover:bg-[#F8F7FF] shadow-sm hover:-translate-y-0.5 transition-all duration-200"
+                href="/employer"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-surface text-ink-primary font-medium text-sm border border-hairline hover:border-white/20 hover:bg-elevated transition-all"
               >
-                <Compass className="w-4 h-4 text-[#06B6D4]" />
-                Browse Open Roles
+                <Building2 className="w-4 h-4 text-accent-cyan" />
+                I&apos;m an Employer
               </Link>
-            </div>
+            </motion.div>
 
-            <div className="pt-4 flex flex-wrap items-center justify-center gap-x-8 gap-y-2 text-xs text-slate-600 font-medium">
-              <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-[#06B6D4]" />
-                Passive GitHub AST &amp; README auditing
-              </span>
-              <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-[#4361EE]" />
-                Transparent 4-factor match formula
-              </span>
-              <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-[#7B2FF7]" />
-                O*NET-grounded career guidance
-              </span>
+            <div className="pt-2 font-mono text-[11px] text-ink-muted flex items-center justify-center gap-2">
+              <ShieldCheck className="w-3.5 h-3.5 text-accent-cyan" />
+              <span>Verified from real GitHub evidence · Zero black-box ranking</span>
             </div>
           </div>
 
-          {/* Product Workspace Preview */}
-          {targetJob && previewMatch && (
-            <div className="mt-16 max-w-5xl mx-auto">
-              <div className="p-[1px] rounded-2xl bg-gradient-to-r from-[#4361EE]/30 via-[#7B2FF7]/30 to-[#06B6D4]/30 shadow-[0_16px_48px_rgba(67,97,238,0.12)]">
-                <div className="rounded-2xl bg-white overflow-hidden">
-                  <div className="px-5 py-3.5 bg-gradient-to-r from-[#F8F7FF] via-white to-[#F8F7FF] border-b border-slate-200/80 flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <span className="w-2.5 h-2.5 rounded-full bg-[#EC4899]" />
-                      <span className="w-2.5 h-2.5 rounded-full bg-[#06B6D4]" />
-                      <span className="w-2.5 h-2.5 rounded-full bg-[#4361EE]" />
-                    </div>
-                    <div className="text-[11px] font-semibold text-slate-600">
-                      SkillBridge AI — Compatibility Inspector
-                    </div>
-                    <Link
-                      href="/jobs"
-                      className="text-[11px] font-semibold text-[#4361EE] hover:text-[#7B2FF7] transition-colors"
-                    >
-                      Open Marketplace →
-                    </Link>
-                  </div>
-
-                  <div className="p-6 sm:p-8 space-y-6">
-                    <div>
-                      <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                        <label className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                          Toggle Portfolio-Verified Skills
-                        </label>
-                        <span className="text-xs font-semibold text-[#7B2FF7]">
-                          {selectedSkillNames.length} skills active
-                        </span>
-                      </div>
-                      <div className="flex flex-wrap gap-2">
-                        {availableSkills.map((skill) => {
-                          const isSelected = selectedSkillNames.includes(skill);
-                          return (
-                            <button
-                              key={skill}
-                              type="button"
-                              onClick={() => toggleSkill(skill)}
-                              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium transition-all duration-150 ${
-                                isSelected
-                                  ? 'bg-gradient-to-r from-[#4361EE] to-[#7B2FF7] text-white shadow-sm'
-                                  : 'bg-[#F8F7FF] text-slate-700 border border-slate-200 hover:border-[#4361EE]/40'
-                              }`}
-                            >
-                              {isSelected ? (
-                                <Check className="w-3.5 h-3.5 text-cyan-200" />
-                              ) : (
-                                <Plus className="w-3.5 h-3.5 text-slate-400" />
-                              )}
-                              {skill}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-
-                    <div className="rounded-xl border border-slate-200/90 bg-[#F8F7FF]/70 p-5 sm:p-6 space-y-5">
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-200/80">
-                        <div>
-                          <span className="text-[11px] font-semibold text-[#7B2FF7] uppercase tracking-wider">
-                            Role Compatibility Preview
-                          </span>
-                          <h3 className="text-lg font-bold text-slate-900 mt-0.5">
-                            {targetJob.title}
-                          </h3>
-                          <div className="text-xs text-slate-500 mt-0.5">
-                            {targetJob.company_name} · {targetJob.location}
-                          </div>
-                        </div>
-
-                        <div className="flex items-center gap-3 bg-white px-4 py-2.5 rounded-xl border border-[#4361EE]/20 shadow-xs self-start sm:self-auto">
-                          <div className="text-right">
-                            <div className="text-[10px] text-slate-500 font-semibold uppercase tracking-wider">
-                              Match Score
-                            </div>
-                            <div className="text-2xl font-extrabold bg-gradient-to-r from-[#4361EE] to-[#7B2FF7] bg-clip-text text-transparent leading-tight tabular-nums">
-                              {previewMatch.score}%
-                            </div>
-                          </div>
-                          <span
-                            className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border ${
-                              previewMatch.score >= 80
-                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                                : previewMatch.score >= 50
-                                ? 'bg-cyan-50 text-cyan-700 border-cyan-200'
-                                : 'bg-slate-100 text-slate-700 border-slate-200'
-                            }`}
-                          >
-                            {previewMatch.score >= 80
-                              ? 'Strong Fit'
-                              : previewMatch.score >= 50
-                              ? 'Moderate Fit'
-                              : 'Partial Fit'}
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div>
-                          <h4 className="text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2 flex items-center gap-1.5">
-                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                            Matched Required Skills ({previewMatch.breakdown.matched_required_skills.length})
-                          </h4>
-                          <div className="flex flex-wrap gap-1.5">
-                            {previewMatch.breakdown.matched_required_skills.map((s) => (
-                              <span
-                                key={s}
-                                className="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 text-xs font-medium border border-emerald-200"
-                              >
-                                {s}
-                              </span>
-                            ))}
-                            {previewMatch.breakdown.matched_required_skills.length === 0 && (
-                              <span className="text-xs text-slate-400">No required skills selected.</span>
-                            )}
-                          </div>
-                        </div>
-
-                        <div>
-                          <h4 className="text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2 flex items-center gap-1.5">
-                            <Target className="w-3.5 h-3.5 text-[#EC4899]" />
-                            Missing Required Skills ({previewMatch.breakdown.missing_required_skills.length})
-                          </h4>
-                          <div className="flex flex-wrap gap-1.5">
-                            {previewMatch.breakdown.missing_required_skills.map((s) => (
-                              <span
-                                key={s}
-                                className="px-2.5 py-1 rounded-lg bg-pink-50 text-[#EC4899] text-xs font-medium border border-pink-200"
-                              >
-                                {s}
-                              </span>
-                            ))}
-                            {previewMatch.breakdown.missing_required_skills.length === 0 && (
-                              <span className="text-xs text-emerald-600 font-medium">
-                                All required skills satisfied.
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="p-3.5 rounded-xl bg-white border border-slate-200/80 text-xs text-slate-600 leading-relaxed">
-                        <strong className="text-slate-900">Formula Summary: </strong>
-                        {previewMatch.breakdown.explanation}
-                      </div>
-                    </div>
-                  </div>
+          {/* Live Looping Interactive Product Demo */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.22 }}
+            className="mt-14 max-w-4xl mx-auto"
+          >
+            <div className="border-gradient-subtle rounded-panel bg-surface shadow-2xl overflow-hidden">
+              {/* Browser Chrome */}
+              <div className="px-4 py-3 bg-elevated/80 border-b border-hairline flex items-center justify-between gap-4">
+                <div className="flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-full bg-white/15" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-white/15" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-white/15" />
                 </div>
-              </div>
-            </div>
-          )}
-        </div>
-      </section>
-
-      {/* Features Showcase Grid */}
-      <section id="features" className="py-20 bg-white border-b border-slate-200/70">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-14 space-y-3">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[#7B2FF7]">
-              Platform Capabilities
-            </span>
-            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900">
-              Built for{' '}
-              <span className="bg-gradient-to-r from-[#4361EE] to-[#7B2FF7] bg-clip-text text-transparent">
-                transparent technical hiring
-              </span>
-            </h2>
-            <p className="text-sm sm:text-base text-slate-600">
-              Every workflow replaces subjective resume screening with verifiable repository artifacts and reproducible scoring.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[
-              {
-                icon: Code2,
-                title: 'GitHub Portfolio Verification',
-                desc: 'Extract frameworks, languages, and architectural signals from public repositories with cited file paths and confidence scores.',
-                iconBg: 'bg-[#4361EE]/10 text-[#4361EE] border-[#4361EE]/20',
-                cardAccent: 'hover:border-[#4361EE]/40',
-              },
-              {
-                icon: Scale,
-                title: 'Deterministic Match Scoring',
-                desc: 'Scores combine required skills (55%), evidence tier (25%), preferred skills (15%), and experience (5%) without LLM variance.',
-                iconBg: 'bg-[#06B6D4]/10 text-[#06B6D4] border-[#06B6D4]/20',
-                cardAccent: 'hover:border-[#06B6D4]/40',
-              },
-              {
-                icon: Sparkles,
-                title: 'Grounded Career Advisor',
-                desc: 'Ask transition questions and receive structured recommendations backed by O*NET occupational benchmarks and source citations.',
-                iconBg: 'bg-[#EC4899]/10 text-[#EC4899] border-[#EC4899]/20',
-                cardAccent: 'hover:border-[#EC4899]/40',
-              },
-              {
-                icon: BookOpen,
-                title: 'Skill Gap Roadmaps',
-                desc: 'Compare verified competencies against any open role and track course completion across curated technical resources.',
-                iconBg: 'bg-emerald-50 text-emerald-600 border-emerald-200',
-                cardAccent: 'hover:border-emerald-300',
-              },
-              {
-                icon: Building2,
-                title: 'Integrated Employer ATS',
-                desc: 'Manage job openings, inspect applicant skill dossiers, and move candidates cleanly from Applied to Offer.',
-                iconBg: 'bg-[#5B21B6]/10 text-[#5B21B6] border-[#5B21B6]/20',
-                cardAccent: 'hover:border-[#5B21B6]/40',
-              },
-              {
-                icon: Lock,
-                title: 'Security & Fairness by Design',
-                desc: 'Strict SSRF domain whitelisting, zero remote code execution, and demographic-free scoring criteria.',
-                iconBg: 'bg-[#7B2FF7]/10 text-[#7B2FF7] border-[#7B2FF7]/20',
-                cardAccent: 'hover:border-[#7B2FF7]/40',
-              },
-            ].map((feature) => {
-              const Icon = feature.icon;
-              return (
-                <div
-                  key={feature.title}
-                  className={`p-7 rounded-2xl border border-slate-200/80 bg-[#F8F7FF]/40 hover:bg-white transition-all duration-200 hover:-translate-y-1 shadow-[0_2px_10px_rgba(67,97,238,0.03)] hover:shadow-[0_10px_30px_rgba(67,97,238,0.08)] ${feature.cardAccent}`}
-                >
-                  <div
-                    className={`w-11 h-11 rounded-xl border flex items-center justify-center mb-5 ${feature.iconBg}`}
-                  >
-                    <Icon className="w-5 h-5" />
-                  </div>
-                  <h3 className="text-base font-bold text-slate-900 mb-2">{feature.title}</h3>
-                  <p className="text-sm text-slate-600 leading-relaxed">{feature.desc}</p>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* How It Works */}
-      <section id="how-it-works" className="py-20 bg-[#F8F7FF] border-b border-slate-200/70">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-14 space-y-3">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[#4361EE]">
-              How It Works
-            </span>
-            <h2 className="text-3xl font-bold tracking-tight text-slate-900">
-              From repository evidence to global roles
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {[
-              {
-                step: '01',
-                title: 'Analyze Your Codebase',
-                desc: 'Submit any public GitHub repository. SkillBridge AI inspects metadata, language signals, and documentation to verify your capabilities.',
-                href: '/analyzer',
-                cta: 'Open Analyzer',
-                badge: 'from-[#4361EE] to-[#06B6D4]',
-              },
-              {
-                step: '02',
-                title: 'Inspect Compatibility',
-                desc: 'Browse engineering roles ranked deterministically against your verified skills, with a transparent breakdown of matched and missing items.',
-                href: '/jobs',
-                cta: 'Explore Jobs',
-                badge: 'from-[#7B2FF7] to-[#EC4899]',
-              },
-              {
-                step: '03',
-                title: 'Close Gaps & Apply',
-                desc: 'Use the Career Advisor and Learning Roadmap to strengthen missing skills, or apply directly with your verified dossier attached.',
-                href: '/dashboard',
-                cta: 'Go to Dashboard',
-                badge: 'from-[#5B21B6] to-[#4361EE]',
-              },
-            ].map((item) => (
-              <div
-                key={item.step}
-                className="bg-white rounded-2xl p-7 border border-slate-200/80 shadow-[0_2px_12px_rgba(67,97,238,0.05)] hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between space-y-6"
-              >
-                <div className="space-y-3">
-                  <div
-                    className={`inline-flex items-center justify-center px-3 py-1 rounded-lg bg-gradient-to-r ${item.badge} text-white font-mono text-xs font-bold shadow-xs`}
-                  >
-                    STEP {item.step}
-                  </div>
-                  <h3 className="text-lg font-bold text-slate-900">{item.title}</h3>
-                  <p className="text-sm text-slate-600 leading-relaxed">{item.desc}</p>
-                </div>
-                <Link
-                  href={item.href}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#4361EE] hover:text-[#7B2FF7] transition-colors"
-                >
-                  {item.cta} <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Dual Audience Highlights */}
-      <section className="py-20 bg-white border-b border-slate-200/70">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            <div className="bg-gradient-to-br from-[#F8F7FF] via-white to-[#EEF2FF] rounded-2xl p-8 sm:p-10 border border-[#4361EE]/20 flex flex-col justify-between shadow-sm">
-              <div className="space-y-4">
-                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#4361EE] bg-[#4361EE]/10 px-3 py-1 rounded-lg border border-[#4361EE]/20">
-                  <Layers className="w-3.5 h-3.5" />
-                  For Engineers
-                </span>
-                <h3 className="text-2xl font-bold text-slate-900">
-                  Prove capabilities with real code
-                </h3>
-                <ul className="space-y-3 text-sm text-slate-700 pt-2">
-                  <li className="flex items-start gap-2.5">
-                    <CheckCircle2 className="w-4 h-4 text-[#4361EE] shrink-0 mt-0.5" />
-                    <span>Substantiate technical skills with public GitHub repository citations.</span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <CheckCircle2 className="w-4 h-4 text-[#7B2FF7] shrink-0 mt-0.5" />
-                    <span>See exact compatibility math and missing requirements before applying.</span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <CheckCircle2 className="w-4 h-4 text-[#06B6D4] shrink-0 mt-0.5" />
-                    <span>Track learning resources mapped to target role gaps.</span>
-                  </li>
-                </ul>
-              </div>
-              <div className="mt-8">
-                <Link
-                  href="/dashboard"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#4361EE] to-[#7B2FF7] text-white font-semibold text-xs hover:brightness-110 transition-all shadow-sm"
-                >
-                  Open Candidate Workspace
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-              </div>
-            </div>
-
-            <div className="bg-gradient-to-br from-[#1E1B4B] via-[#312E81] to-[#5B21B6] text-white rounded-2xl p-8 sm:p-10 border border-[#7B2FF7]/30 flex flex-col justify-between shadow-lg">
-              <div className="space-y-4">
-                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-cyan-200 bg-white/10 px-3 py-1 rounded-lg border border-white/15">
-                  <Building2 className="w-3.5 h-3.5" />
-                  For Hiring Teams
-                </span>
-                <h3 className="text-2xl font-bold text-white">
-                  Evaluate talent with structured evidence
-                </h3>
-                <ul className="space-y-3 text-sm text-indigo-100 pt-2">
-                  <li className="flex items-start gap-2.5">
-                    <CheckCircle2 className="w-4 h-4 text-[#06B6D4] shrink-0 mt-0.5" />
-                    <span>Inspect verified repository skills alongside every candidate application.</span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <CheckCircle2 className="w-4 h-4 text-[#EC4899] shrink-0 mt-0.5" />
-                    <span>Manage applicants across a 6-stage Kanban ATS pipeline.</span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-                    <span>Monitor pipeline conversion and skill demand analytics in real time.</span>
-                  </li>
-                </ul>
-              </div>
-              <div className="mt-8">
-                <Link
-                  href="/employer"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white text-[#5B21B6] font-semibold text-xs hover:bg-slate-100 transition-colors shadow-sm"
-                >
-                  Open Employer ATS
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* FAQ Section */}
-      <section className="py-20 bg-[#F8F7FF] border-b border-slate-200/70">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12 space-y-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[#7B2FF7]">
-              FAQ
-            </span>
-            <h2 className="text-3xl font-bold tracking-tight text-slate-900">
-              Frequently asked questions
-            </h2>
-          </div>
-
-          <div className="space-y-3">
-            {FAQ_ITEMS.map((item, idx) => {
-              const isOpen = openFaqIndex === idx;
-              return (
-                <div
-                  key={item.q}
-                  className="bg-white rounded-xl border border-slate-200/80 overflow-hidden shadow-xs"
-                >
-                  <button
-                    type="button"
-                    onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
-                    className="w-full px-6 py-4 text-left flex items-center justify-between gap-4 hover:bg-[#F8F7FF]/60 transition-colors"
-                    aria-expanded={isOpen}
-                  >
-                    <span className="text-sm font-semibold text-slate-900">{item.q}</span>
-                    <ChevronDown
-                      className={`w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200 ${
-                        isOpen ? 'rotate-180 text-[#7B2FF7]' : ''
-                      }`}
-                    />
-                  </button>
-                  {isOpen && (
-                    <div className="px-6 pb-5 pt-1 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100">
-                      {item.a}
-                    </div>
+                <div className="flex-1 max-w-md mx-auto px-3 py-1 rounded-md bg-base border border-hairline font-mono text-[11px] text-ink-secondary flex items-center gap-2 truncate">
+                  <Github className="w-3 h-3 text-ink-muted shrink-0" />
+                  <span className="truncate">{typedUrl || 'https://github.com/...'}</span>
+                  {phase === 'typing' && (
+                    <span className="inline-block w-1.5 h-3.5 bg-accent-cyan animate-pulse shrink-0" />
                   )}
                 </div>
-              );
-            })}
+                <span className="font-mono text-[10px] uppercase tracking-wider text-accent-cyan hidden sm:inline">
+                  {phase === 'typing'
+                    ? 'Input'
+                    : phase === 'scanning'
+                    ? 'Scanning'
+                    : 'Verified'}
+                </span>
+              </div>
+
+              {/* Scan Body */}
+              <div className="relative p-6 sm:p-8 min-h-[260px] flex flex-col justify-between gap-6">
+                {phase === 'scanning' && (
+                  <motion.div
+                    initial={{ top: 0 }}
+                    animate={{ top: '100%' }}
+                    transition={{ duration: 1.25, ease: 'easeInOut' }}
+                    className="pointer-events-none absolute inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-accent-cyan to-transparent shadow-[0_0_16px_rgba(6,182,212,0.8)] z-20"
+                  />
+                )}
+
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-2 font-mono text-xs text-ink-muted">
+                      <Terminal className="w-3.5 h-3.5 text-accent-cyan" />
+                      <span>{scenario.repo}</span>
+                    </div>
+                    <h2 className="text-lg sm:text-xl font-semibold text-ink-primary tracking-tight">
+                      {phase === 'verified'
+                        ? 'Repository Evidence Verified'
+                        : phase === 'scanning'
+                        ? 'Inspecting AST & README...'
+                        : 'Awaiting repository target...'}
+                    </h2>
+                    <p className="font-mono text-xs text-ink-secondary">
+                      {phase === 'verified'
+                        ? scenario.matchRole
+                        : 'Deterministic skill extraction pipeline active'}
+                    </p>
+                  </div>
+
+                  <div className="shrink-0 self-start sm:self-center">
+                    <ScoreRing
+                      score={phase === 'verified' ? scenario.score : phase === 'scanning' ? 42 : 0}
+                      size={88}
+                      label="Score"
+                    />
+                  </div>
+                </div>
+
+                {/* Pop-in Verified Skill Chips */}
+                <div className="pt-4 border-t border-hairline">
+                  <div className="font-mono text-[10px] uppercase tracking-wider text-ink-muted mb-3">
+                    Extracted Competencies
+                  </div>
+                  <div className="flex flex-wrap gap-2.5 min-h-[34px]">
+                    <AnimatePresence mode="popLayout">
+                      {phase === 'verified' &&
+                        scenario.skills.map((sk, idx) => (
+                          <motion.div
+                            key={`${scenario.repo}-${sk.name}`}
+                            initial={{ opacity: 0, scale: 0.9, y: 6 }}
+                            animate={{ opacity: 1, scale: 1, y: 0 }}
+                            transition={{ duration: 0.25, delay: idx * 0.08 }}
+                            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-elevated border border-accent-cyan/30 text-xs font-medium text-ink-primary"
+                          >
+                            <CheckCircle2 className="w-3.5 h-3.5 text-accent-cyan" />
+                            <span>{sk.name}</span>
+                            <span className="font-mono text-[10px] text-accent-cyan">
+                              {sk.conf}
+                            </span>
+                          </motion.div>
+                        ))}
+                    </AnimatePresence>
+                    {phase !== 'verified' && (
+                      <span className="font-mono text-xs text-ink-muted">
+                        {phase === 'scanning'
+                          ? 'Parsing manifests and source structure...'
+                          : 'Initializing verification sequence...'}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Sticky 3-Step Storytelling: How It Works */}
+      <section id="how-it-works" className="py-20 sm:py-24 border-b border-hairline bg-surface/40">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+            {/* Sticky Left Column */}
+            <div className="lg:col-span-5 lg:sticky lg:top-24 space-y-4">
+              <span className="font-mono text-[11px] uppercase tracking-wider text-accent-cyan">
+                How it works
+              </span>
+              <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-ink-primary leading-tight">
+                Three steps from code to verified match.
+              </h2>
+              <p className="text-sm text-ink-secondary leading-relaxed">
+                Every stage replaces opaque resume keyword filtering with verifiable repository artifacts and reproducible math.
+              </p>
+              <div className="pt-2">
+                <Link
+                  href="/analyzer"
+                  className="inline-flex items-center gap-2 text-xs font-semibold text-accent-cyan hover:underline"
+                >
+                  Try the Portfolio Analyzer <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+            </div>
+
+            {/* Right Steps */}
+            <div className="lg:col-span-7 space-y-5">
+              {HOW_IT_WORKS_STEPS.map((item, idx) => (
+                <motion.div
+                  key={item.step}
+                  onViewportEnter={() => setActiveStoryStep(idx)}
+                  viewport={{ amount: 0.6 }}
+                  initial={{ opacity: 0, y: 16 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.4, delay: idx * 0.06 }}
+                >
+                  <SpotlightCard
+                    className={`p-6 sm:p-7 transition-colors ${
+                      activeStoryStep === idx ? 'border-accent-cyan/40' : ''
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-4 mb-3">
+                      <span className="font-mono text-xs font-bold text-accent-cyan px-2 py-0.5 rounded bg-elevated border border-hairline">
+                        {item.step}
+                      </span>
+                      <span className="font-mono text-[11px] text-ink-muted">{item.meta}</span>
+                    </div>
+                    <h3 className="text-lg font-semibold text-ink-primary mb-2">{item.title}</h3>
+                    <p className="text-sm text-ink-secondary leading-relaxed">{item.body}</p>
+                  </SpotlightCard>
+                </motion.div>
+              ))}
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Bottom CTA */}
-      <section className="py-16 bg-gradient-to-r from-[#4361EE] via-[#7B2FF7] to-[#5B21B6] text-white relative overflow-hidden">
-        <div className="pointer-events-none absolute -right-20 -top-20 w-72 h-72 rounded-full bg-[#EC4899]/25 blur-3xl" />
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-5 relative z-10">
-          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">
-            Ready to verify engineering talent with real evidence?
-          </h2>
-          <p className="text-sm text-indigo-100 max-w-xl mx-auto">
-            Create an account, analyze a public GitHub repository, or explore active roles.
-          </p>
-          <div className="flex flex-wrap justify-center gap-3 pt-2">
-            <Link
-              href="/auth"
-              className="px-6 py-3 rounded-xl bg-white text-[#4361EE] font-semibold text-sm hover:bg-slate-100 transition-colors shadow-sm"
-            >
-              Get Started
-            </Link>
-            <Link
-              href="/docs"
-              className="px-6 py-3 rounded-xl bg-white/10 text-white font-semibold text-sm hover:bg-white/20 border border-white/25 transition-colors"
-            >
-              Read Documentation
-            </Link>
+      {/* Core Capabilities */}
+      <section className="py-20 border-b border-hairline">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <SpotlightCard className="p-6 space-y-3">
+              <Code2 className="w-5 h-5 text-accent-cyan" />
+              <h3 className="text-base font-semibold text-ink-primary">Portfolio Analyzer</h3>
+              <p className="text-xs text-ink-secondary leading-relaxed">
+                Extracts verified technologies with confidence meters, README citations, and domain breakdown charts.
+              </p>
+              <Link
+                href="/analyzer"
+                className="inline-flex items-center gap-1 text-xs font-medium text-accent-cyan hover:underline pt-1"
+              >
+                Open Analyzer <ArrowRight className="w-3 h-3" />
+              </Link>
+            </SpotlightCard>
+
+            <SpotlightCard className="p-6 space-y-3">
+              <Scale className="w-5 h-5 text-accent-indigo" />
+              <h3 className="text-base font-semibold text-ink-primary">Deterministic Matching</h3>
+              <p className="text-xs text-ink-secondary leading-relaxed">
+                Inspect every match score factor—required skills, evidence multiplier, preferred skills, and experience.
+              </p>
+              <Link
+                href="/jobs"
+                className="inline-flex items-center gap-1 text-xs font-medium text-accent-cyan hover:underline pt-1"
+              >
+                Explore Marketplace <ArrowRight className="w-3 h-3" />
+              </Link>
+            </SpotlightCard>
+
+            <SpotlightCard className="p-6 space-y-3">
+              <Sparkles className="w-5 h-5 text-accent-cyan" />
+              <h3 className="text-base font-semibold text-ink-primary">Grounded Career Advisor</h3>
+              <p className="text-xs text-ink-secondary leading-relaxed">
+                Receive transition guidance and learning roadmaps grounded in O*NET 15-1251.00 standards.
+              </p>
+              <Link
+                href="/advisor"
+                className="inline-flex items-center gap-1 text-xs font-medium text-accent-cyan hover:underline pt-1"
+              >
+                Consult Advisor <ArrowRight className="w-3 h-3" />
+              </Link>
+            </SpotlightCard>
           </div>
         </div>
       </section>

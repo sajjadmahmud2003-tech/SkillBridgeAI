@@ -8,36 +8,36 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 
 export function Button({
   className,
-  variant = 'gradient',
+  variant = 'primary',
   size = 'md',
   children,
   ...props
 }: ButtonProps) {
   const variants = {
-    gradient:
-      'bg-gradient-to-r from-[#4361EE] to-[#7B2FF7] text-white hover:brightness-110 border border-transparent shadow-[0_4px_14px_rgba(67,97,238,0.28)] hover:-translate-y-0.5',
     primary:
-      'bg-[#4361EE] text-white hover:bg-[#3651D4] border border-transparent shadow-sm hover:-translate-y-0.5',
+      'bg-gradient-to-r from-[#6366F1] to-[#06B6D4] text-white border border-white/10 shadow-[0_1px_0_rgba(255,255,255,0.2)_inset,0_8px_24px_-6px_rgba(6,182,212,0.4)] hover:brightness-110 hover:-translate-y-0.5',
+    gradient:
+      'bg-gradient-to-r from-[#6366F1] to-[#06B6D4] text-white border border-white/10 shadow-[0_1px_0_rgba(255,255,255,0.2)_inset,0_8px_24px_-6px_rgba(6,182,212,0.4)] hover:brightness-110 hover:-translate-y-0.5',
     secondary:
-      'bg-slate-900 text-white hover:bg-slate-800 border border-transparent shadow-sm hover:-translate-y-0.5',
+      'bg-elevated text-ink-primary border border-hairline hover:border-white/20 shadow-hairline hover:-translate-y-0.5',
     outline:
-      'bg-white text-slate-700 hover:bg-slate-50 border border-slate-200 shadow-sm hover:border-[#4361EE]/40',
+      'bg-transparent text-ink-primary border border-hairline hover:bg-elevated hover:border-accent-cyan/40',
     ghost:
-      'bg-transparent text-slate-600 hover:bg-slate-100 hover:text-slate-900 border border-transparent',
+      'bg-transparent text-ink-secondary hover:text-ink-primary hover:bg-elevated border border-transparent',
     danger:
-      'bg-rose-600 text-white hover:bg-rose-700 border border-transparent shadow-sm',
+      'bg-rose-500/15 text-rose-400 border border-rose-500/30 hover:bg-rose-500/25',
   };
 
   const sizes = {
     sm: 'px-3 py-1.5 text-xs rounded-lg',
-    md: 'px-4 py-2.5 text-xs rounded-xl',
-    lg: 'px-6 py-3 text-sm rounded-xl',
+    md: 'px-4 py-2 text-xs rounded-xl',
+    lg: 'px-5 py-3 text-sm rounded-xl',
   };
 
   return (
     <button
       className={clsx(
-        'inline-flex items-center justify-center gap-2 font-semibold transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#4361EE]/40 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0',
+        'inline-flex items-center justify-center gap-2 font-medium tracking-tight transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan/60 disabled:opacity-45 disabled:cursor-not-allowed disabled:hover:translate-y-0',
         variants[variant],
         sizes[size],
         className

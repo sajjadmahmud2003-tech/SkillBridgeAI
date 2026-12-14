@@ -9,7 +9,7 @@ export function Card({
   return (
     <div
       className={clsx(
-        'bg-white rounded-2xl border border-slate-200/80 shadow-[0_2px_10px_rgba(67,97,238,0.04)] hover:shadow-[0_8px_28px_rgba(67,97,238,0.08)] transition-all duration-200',
+        'bg-surface rounded-card border border-hairline shadow-hairline transition-colors duration-200',
         className
       )}
       {...props}
@@ -25,7 +25,7 @@ export function CardHeader({
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={clsx('px-6 py-5 border-b border-slate-100', className)} {...props}>
+    <div className={clsx('px-6 py-4 border-b border-hairline', className)} {...props}>
       {children}
     </div>
   );

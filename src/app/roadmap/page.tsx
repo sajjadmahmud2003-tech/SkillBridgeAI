@@ -1,15 +1,18 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
 import { useApp } from '@/context/AppContext';
+import { useToast } from '@/components/ui/Toast';
+import { SpotlightCard } from '@/components/ui/SpotlightCard';
+import { ScoreRing } from '@/components/ui/ScoreRing';
 import {
   BookOpen,
-  Target,
   CheckCircle2,
   Clock,
-  Star,
   ExternalLink,
-  AlertCircle,
+  Unlock,
+  Circle,
 } from 'lucide-react';
 
 export default function LearningRoadmapPage() {
@@ -20,6 +23,7 @@ export default function LearningRoadmapPage() {
     learningProgress,
     updateLearningStatus,
   } = useApp();
+  const { toast } = useToast();
 
   const [selectedJobId, setSelectedJobId] = useState<string>(jobs[0]?.id || '');
 
@@ -45,203 +49,185 @@ export default function LearningRoadmapPage() {
   const mediumPriorityGaps: string[] = [];
 
   for (const s of requiredSkills) {
-    if (candidateSkillNames.has(s.skill_name.toLowerCase())) {
-      acquiredSkills.push(s.skill_name);
-    } else {
-      highPriorityGaps.push(s.skill_name);
-    }
+    if (candidateSkillNames.has(s.skill_name.toLowerCase())) acquiredSkills.push(s.skill_name);
+    else highPriorityGaps.push(s.skill_name);
   }
-
   for (const s of preferredSkills) {
-    if (candidateSkillNames.has(s.skill_name.toLowerCase())) {
-      acquiredSkills.push(s.skill_name);
-    } else {
-      mediumPriorityGaps.push(s.skill_name);
-    }
+    if (candidateSkillNames.has(s.skill_name.toLowerCase())) acquiredSkills.push(s.skill_name);
+    else mediumPriorityGaps.push(s.skill_name);
   }
 
   const totalSkillsCount = Math.max(1, requiredSkills.length + preferredSkills.length);
   const coveragePct = Math.round((acquiredSkills.length / totalSkillsCount) * 100);
 
+  const handleStatusChange = (
+    resourceId: string,
+    title: string,
+    nextStatus: 'not_started' | 'in_progress' | 'completed'
+  ) => {
+    updateLearningStatus(resourceId, nextStatus);
+    if (nextStatus === 'completed') {
+      toast({
+        title: 'Milestone unlocked',
+        description: `Completed "${title}"`,
+        variant: 'success',
+      });
+    }
+  };
+
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-8 py-8 space-y-8">
-      {/* Green & Cyan Identity Header */}
-      <div className="rounded-2xl bg-gradient-to-r from-emerald-600 via-teal-600 to-[#06B6D4] text-white p-6 sm:p-8 shadow-[0_10px_28px_rgba(6,182,212,0.2)] flex flex-col md:flex-row md:items-center justify-between gap-6 relative overflow-hidden">
-        <div className="pointer-events-none absolute -right-10 -top-10 w-52 h-52 rounded-full bg-white/15 blur-2xl" />
-        <div className="space-y-2 flex-1 relative z-10">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/15 text-white border border-white/20">
+    <div className="max-w-5xl mx-auto px-4 sm:px-8 py-8 space-y-8">
+      {/* Header + Target Selector */}
+      <SpotlightCard className="p-6 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div className="space-y-2.5 flex-1">
+          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-elevated border border-hairline font-mono text-[11px] text-accent-cyan">
             <BookOpen className="w-3.5 h-3.5" />
-            Learning Roadmap
+            <span>Skill Gap Timeline</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
-            Skill Gap Analysis &amp; Learning Pathway
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-ink-primary">
+            Learning Roadmap
           </h1>
-          {jobs.length > 0 ? (
-            <div className="pt-1">
-              <select
-                value={benchmarkJob?.id || ''}
-                onChange={(e) => setSelectedJobId(e.target.value)}
-                className="w-full max-w-md px-3.5 py-2 rounded-xl bg-white/15 border border-white/25 text-xs sm:text-sm font-semibold text-white focus:outline-none focus:ring-2 focus:ring-white/40 [&>option]:text-slate-900"
-              >
-                {jobs.map((job) => (
-                  <option key={job.id} value={job.id}>
-                    {job.title} — {job.company_name}
-                  </option>
-                ))}
-              </select>
-            </div>
-          ) : (
-            <p className="text-xs text-emerald-50">No active roles available</p>
+          {jobs.length > 0 && (
+            <select
+              value={benchmarkJob?.id || ''}
+              onChange={(e) => setSelectedJobId(e.target.value)}
+              aria-label="Select benchmark role"
+              className="w-full max-w-md px-3.5 py-2 rounded-xl bg-base border border-hairline text-xs font-medium text-ink-primary focus:outline-none focus:border-accent-cyan/60"
+            >
+              {jobs.map((job) => (
+                <option key={job.id} value={job.id}>
+                  {job.title} — {job.company_name}
+                </option>
+              ))}
+            </select>
           )}
         </div>
 
-        <div className="relative z-10 flex items-center gap-4 bg-white/15 backdrop-blur-md px-5 py-3.5 rounded-xl border border-white/20 shrink-0">
-          <div>
-            <div className="text-[10px] text-emerald-100 font-semibold uppercase tracking-wider">
-              Role Readiness
-            </div>
-            <div className="text-2xl font-extrabold text-white tabular-nums">{coveragePct}%</div>
-          </div>
-          <div className="text-xs text-emerald-50 border-l border-white/25 pl-4 space-y-0.5">
-            <div>{acquiredSkills.length} Verified</div>
-            <div>{highPriorityGaps.length} Required Gaps</div>
-          </div>
-        </div>
-      </div>
+        <ScoreRing score={coveragePct} size={88} label="Readiness" />
+      </SpotlightCard>
 
-      {/* Skill Gap Tiers */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="bg-white rounded-2xl p-6 border border-emerald-200/80 shadow-[0_2px_12px_rgba(16,185,129,0.05)] space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="font-bold text-slate-900 text-sm flex items-center gap-1.5">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-              Verified Skills ({acquiredSkills.length})
-            </h3>
-            <span className="text-[10px] bg-emerald-50 text-emerald-700 font-semibold px-2 py-0.5 rounded-md border border-emerald-200">
-              Verified
-            </span>
+      {/* Gap Summary Chips */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="rounded-card bg-surface border border-hairline p-5 space-y-2.5">
+          <div className="font-mono text-[10px] uppercase tracking-wider text-accent-cyan">
+            Verified ({acquiredSkills.length})
           </div>
-          <div className="space-y-2">
+          <div className="flex flex-wrap gap-1.5">
             {acquiredSkills.map((s) => (
-              <div
+              <span
                 key={s}
-                className="p-2.5 rounded-xl bg-emerald-50/70 text-emerald-800 text-xs font-medium border border-emerald-200 flex items-center justify-between"
+                className="px-2 py-0.5 rounded bg-cyan-500/10 border border-cyan-500/25 font-mono text-[11px] text-accent-cyan"
               >
-                <span>{s}</span>
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-              </div>
+                {s}
+              </span>
             ))}
-            {acquiredSkills.length === 0 && (
-              <div className="text-xs text-slate-500 p-2">
-                No verified skills match this role yet.
-              </div>
-            )}
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl p-6 border border-pink-200/80 shadow-[0_2px_12px_rgba(236,72,153,0.05)] space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="font-bold text-slate-900 text-sm flex items-center gap-1.5">
-              <AlertCircle className="w-4 h-4 text-[#EC4899]" />
-              High-Priority Gaps ({highPriorityGaps.length})
-            </h3>
-            <span className="text-[10px] bg-pink-50 text-[#EC4899] font-semibold px-2 py-0.5 rounded-md border border-pink-200">
-              Required
-            </span>
+        <div className="rounded-card bg-surface border border-hairline p-5 space-y-2.5">
+          <div className="font-mono text-[10px] uppercase tracking-wider text-amber-400">
+            Required Gaps ({highPriorityGaps.length})
           </div>
-          <div className="space-y-2">
+          <div className="flex flex-wrap gap-1.5">
             {highPriorityGaps.map((s) => (
-              <div
+              <span
                 key={s}
-                className="p-2.5 rounded-xl bg-pink-50/70 text-[#EC4899] text-xs font-medium border border-pink-200 flex items-center justify-between"
+                className="px-2 py-0.5 rounded bg-elevated border border-hairline font-mono text-[11px] text-ink-secondary"
               >
-                <span>{s}</span>
-                <span className="text-[10px] font-semibold">Required</span>
-              </div>
+                {s}
+              </span>
             ))}
             {highPriorityGaps.length === 0 && (
-              <div className="text-xs text-emerald-600 font-medium p-2">
-                All required skills are verified.
-              </div>
+              <span className="font-mono text-xs text-accent-cyan">All required skills met</span>
             )}
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl p-6 border border-[#06B6D4]/25 shadow-[0_2px_12px_rgba(6,182,212,0.05)] space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="font-bold text-slate-900 text-sm flex items-center gap-1.5">
-              <Target className="w-4 h-4 text-[#06B6D4]" />
-              Secondary Skills ({mediumPriorityGaps.length})
-            </h3>
-            <span className="text-[10px] bg-cyan-50 text-[#06B6D4] font-semibold px-2 py-0.5 rounded-md border border-cyan-200">
-              Preferred
-            </span>
+        <div className="rounded-card bg-surface border border-hairline p-5 space-y-2.5">
+          <div className="font-mono text-[10px] uppercase tracking-wider text-ink-muted">
+            Preferred ({mediumPriorityGaps.length})
           </div>
-          <div className="space-y-2">
+          <div className="flex flex-wrap gap-1.5">
             {mediumPriorityGaps.map((s) => (
-              <div
+              <span
                 key={s}
-                className="p-2.5 rounded-xl bg-cyan-50/70 text-cyan-800 text-xs font-medium border border-cyan-200 flex items-center justify-between"
+                className="px-2 py-0.5 rounded bg-elevated border border-hairline font-mono text-[11px] text-ink-muted"
               >
-                <span>{s}</span>
-                <span className="text-[10px] text-[#06B6D4] font-semibold">Preferred</span>
-              </div>
+                {s}
+              </span>
             ))}
-            {mediumPriorityGaps.length === 0 && (
-              <div className="text-xs text-slate-500 p-2">No remaining preferred skill gaps.</div>
-            )}
           </div>
         </div>
       </div>
 
-      {/* Curated Resources */}
-      <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-[0_2px_12px_rgba(6,182,212,0.05)] space-y-6">
-        <div>
-          <h3 className="text-lg font-bold text-slate-900">Recommended Learning Resources</h3>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Track your completion progress across technical courses aligned with active engineering roles.
-          </p>
-        </div>
+      {/* Vertical Timeline */}
+      <div className="relative pl-6 sm:pl-8 space-y-5 before:content-[''] before:absolute before:left-[11px] sm:before:left-[15px] before:top-3 before:bottom-3 before:w-[1px] before:bg-hairline">
+        {learningResources.map((resource, idx) => {
+          const status = learningProgress[resource.id] || 'not_started';
+          const isCompleted = status === 'completed';
+          const isInProgress = status === 'in_progress';
 
-        <div className="space-y-4">
-          {learningResources.map((resource) => {
-            const currentStatus = learningProgress[resource.id] || 'not_started';
+          return (
+            <motion.div
+              key={resource.id}
+              layout
+              initial={{ opacity: 0, x: -8 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.25, delay: idx * 0.05 }}
+              className="relative"
+            >
+              {/* Timeline Node */}
+              <motion.div
+                animate={isCompleted ? { scale: [1, 1.25, 1] } : {}}
+                transition={{ duration: 0.35 }}
+                className={`absolute -left-6 sm:-left-8 top-5 w-6 h-6 rounded-full border flex items-center justify-center bg-base ${
+                  isCompleted
+                    ? 'border-accent-cyan text-accent-cyan shadow-[0_0_12px_rgba(6,182,212,0.4)]'
+                    : isInProgress
+                    ? 'border-accent-indigo text-indigo-300'
+                    : 'border-hairline text-ink-muted'
+                }`}
+              >
+                {isCompleted ? (
+                  <Unlock className="w-3 h-3" />
+                ) : isInProgress ? (
+                  <CheckCircle2 className="w-3 h-3" />
+                ) : (
+                  <Circle className="w-2.5 h-2.5" />
+                )}
+              </motion.div>
 
-            return (
-              <div
-                key={resource.id}
-                className="p-5 rounded-xl border border-slate-200/80 hover:border-[#06B6D4]/40 bg-[#F8F7FF]/50 flex flex-col md:flex-row md:items-center justify-between gap-4 transition-colors"
+              <SpotlightCard
+                className={`p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 ${
+                  isCompleted ? 'border-accent-cyan/35' : ''
+                }`}
               >
                 <div className="space-y-1.5">
-                  <div className="flex items-center gap-2.5 flex-wrap">
-                    <h4 className="font-bold text-slate-900 text-sm">{resource.title}</h4>
-                    <span className="text-[10px] bg-slate-200/80 text-slate-700 font-semibold px-2 py-0.5 rounded-md capitalize">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="font-mono text-[10px] text-ink-muted">
+                      STEP 0{idx + 1}
+                    </span>
+                    <h3 className="text-sm font-semibold text-ink-primary">{resource.title}</h3>
+                    <span className="font-mono text-[10px] px-2 py-0.5 rounded bg-elevated border border-hairline text-ink-secondary capitalize">
                       {resource.difficulty}
                     </span>
-                    {resource.is_free && (
-                      <span className="text-[10px] bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold px-2 py-0.5 rounded-md">
-                        Free
-                      </span>
-                    )}
                   </div>
 
-                  <div className="text-xs text-slate-500 flex flex-wrap items-center gap-3">
-                    <span className="font-medium text-slate-700">{resource.provider}</span>
+                  <div className="font-mono text-[11px] text-ink-muted flex flex-wrap items-center gap-3">
+                    <span className="text-ink-secondary">{resource.provider}</span>
                     <span>·</span>
-                    <span className="flex items-center gap-1">
-                      <Clock className="w-3 h-3 text-[#06B6D4]" /> {resource.duration_hours} hours
+                    <span className="inline-flex items-center gap-1">
+                      <Clock className="w-3 h-3 text-accent-cyan" /> {resource.duration_hours}h est.
                     </span>
                     <span>·</span>
-                    <span className="flex items-center gap-1">
-                      <Star className="w-3 h-3 text-amber-500 fill-current" /> {resource.rating}
-                    </span>
+                    <span>{resource.is_free ? 'Free' : 'Paid'}</span>
                   </div>
 
                   <div className="flex flex-wrap gap-1.5 pt-1">
                     {resource.skills_covered.map((sk) => (
                       <span
                         key={sk}
-                        className="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-[11px] text-slate-600 font-medium"
+                        className="px-2 py-0.5 rounded bg-base border border-hairline font-mono text-[10px] text-ink-secondary"
                       >
                         {sk}
                       </span>
@@ -249,21 +235,23 @@ export default function LearningRoadmapPage() {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-3 self-start md:self-auto shrink-0">
+                <div className="flex items-center gap-2.5 shrink-0">
                   <select
-                    value={currentStatus}
+                    value={status}
                     onChange={(e) =>
-                      updateLearningStatus(
+                      handleStatusChange(
                         resource.id,
+                        resource.title,
                         e.target.value as 'not_started' | 'in_progress' | 'completed'
                       )
                     }
-                    className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors ${
-                      currentStatus === 'completed'
-                        ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                        : currentStatus === 'in_progress'
-                        ? 'bg-cyan-50 text-cyan-800 border-[#06B6D4]/40'
-                        : 'bg-white text-slate-700 border-slate-300'
+                    aria-label={`Milestone status for ${resource.title}`}
+                    className={`px-3 py-1.5 rounded-lg font-mono text-xs border focus:outline-none ${
+                      isCompleted
+                        ? 'bg-cyan-500/15 border-cyan-500/40 text-accent-cyan'
+                        : isInProgress
+                        ? 'bg-indigo-500/15 border-indigo-500/40 text-indigo-300'
+                        : 'bg-base border-hairline text-ink-secondary'
                     }`}
                   >
                     <option value="not_started">Not Started</option>
@@ -275,16 +263,16 @@ export default function LearningRoadmapPage() {
                     href={resource.url}
                     target="_blank"
                     rel="noreferrer"
-                    className="p-2 rounded-xl text-slate-500 hover:text-[#06B6D4] hover:bg-cyan-50 transition-colors"
-                    title="Open course resource"
+                    className="p-2 rounded-lg bg-elevated border border-hairline text-ink-secondary hover:text-accent-cyan transition-colors"
+                    aria-label={`Open ${resource.title}`}
                   >
-                    <ExternalLink className="w-4 h-4" />
+                    <ExternalLink className="w-3.5 h-3.5" />
                   </a>
                 </div>
-              </div>
-            );
-          })}
-        </div>
+              </SpotlightCard>
+            </motion.div>
+          );
+        })}
       </div>
     </div>
   );
