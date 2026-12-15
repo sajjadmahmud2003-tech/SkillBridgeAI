@@ -13,7 +13,9 @@ import {
   ExternalLink,
   Unlock,
   Circle,
+  Globe2,
 } from 'lucide-react';
+import type { LearningResource } from '@/types';
 
 export default function LearningRoadmapPage() {
   const {
@@ -22,18 +24,29 @@ export default function LearningRoadmapPage() {
     learningResources,
     learningProgress,
     updateLearningStatus,
+    isDemoMode,
   } = useApp();
   const { toast } = useToast();
 
-  const [selectedJobId, setSelectedJobId] = useState<string>(jobs[0]?.id || '');
+  const [liveCatalog, setLiveCatalog] = useState<{
+    source: string;
+    sourceUrl: string;
+    fetchedAt: string;
+    resources: LearningResource[];
+    error?: string;
+  } | null>(null);
+  const [catalogLoading, setCatalogLoading] = useState(true);
+
+  const benchmarkJobs = jobs.filter((j) => j.is_active && (isDemoMode || !j.is_demo));
+  const [selectedJobId, setSelectedJobId] = useState<string>(benchmarkJobs[0]?.id || '');
 
   useEffect(() => {
-    if (!selectedJobId && jobs.length > 0) {
-      setSelectedJobId(jobs[0].id);
+    if ((!selectedJobId || !benchmarkJobs.some((j) => j.id === selectedJobId)) && benchmarkJobs.length > 0) {
+      setSelectedJobId(benchmarkJobs[0].id);
     }
-  }, [jobs, selectedJobId]);
+  }, [benchmarkJobs, selectedJobId]);
 
-  const benchmarkJob = jobs.find((j) => j.id === selectedJobId) || jobs[0];
+  const benchmarkJob = benchmarkJobs.find((j) => j.id === selectedJobId) || benchmarkJobs[0];
 
   const candidateSkillNames = new Set(
     candidateSkills
@@ -57,8 +70,30 @@ export default function LearningRoadmapPage() {
     else mediumPriorityGaps.push(s.skill_name);
   }
 
-  const totalSkillsCount = Math.max(1, requiredSkills.length + preferredSkills.length);
-  const coveragePct = Math.round((acquiredSkills.length / totalSkillsCount) * 100);
+  const totalSkillsCount = requiredSkills.length + preferredSkills.length;
+  const coveragePct =
+    totalSkillsCount > 0 ? Math.round((acquiredSkills.length / totalSkillsCount) * 100) : 0;
+
+  const gapQuery = [...highPriorityGaps, ...mediumPriorityGaps].slice(0, 6).join(',');
+
+  useEffect(() => {
+    let active = true;
+    setCatalogLoading(true);
+    fetch(`/api/learning/catalog?skills=${encodeURIComponent(gapQuery)}&limit=6`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (active) setLiveCatalog(data);
+      })
+      .catch(() => {
+        if (active) setLiveCatalog(null);
+      })
+      .finally(() => {
+        if (active) setCatalogLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [gapQuery]);
 
   const handleStatusChange = (
     resourceId: string,
@@ -87,19 +122,23 @@ export default function LearningRoadmapPage() {
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-ink-primary">
             Learning Roadmap
           </h1>
-          {jobs.length > 0 && (
+          {benchmarkJobs.length > 0 ? (
             <select
               value={benchmarkJob?.id || ''}
               onChange={(e) => setSelectedJobId(e.target.value)}
               aria-label="Select benchmark role"
               className="w-full max-w-md px-3.5 py-2 rounded-xl bg-base border border-hairline text-xs font-medium text-ink-primary focus:outline-none focus:border-accent-cyan/60"
             >
-              {jobs.map((job) => (
+              {benchmarkJobs.map((job) => (
                 <option key={job.id} value={job.id}>
                   {job.title} — {job.company_name}
                 </option>
               ))}
             </select>
+          ) : (
+            <p className="text-xs text-ink-secondary">
+              No active benchmark roles published yet. Verify your GitHub portfolio first to track readiness.
+            </p>
           )}
         </div>
 
@@ -273,6 +312,76 @@ export default function LearningRoadmapPage() {
             </motion.div>
           );
         })}
+      </div>
+
+      {/* Live Microsoft Learn Catalog Recommendations */}
+      <div className="rounded-card bg-surface border border-hairline p-6 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-hairline pb-4">
+          <div className="space-y-1">
+            <div className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-wider text-accent-cyan">
+              <Globe2 className="w-3.5 h-3.5" />
+              <span>Live External Learning Catalog</span>
+            </div>
+            <h2 className="text-base font-semibold text-ink-primary">
+              Recommended Paths for {gapQuery ? 'Missing Skills' : 'Core Engineering'}
+            </h2>
+          </div>
+          <a
+            href="https://learn.microsoft.com/api/catalog/"
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1.5 font-mono text-[11px] text-accent-cyan hover:underline"
+          >
+            {liveCatalog?.source || 'Microsoft Learn Catalog API'}
+            <ExternalLink className="w-3 h-3" />
+          </a>
+        </div>
+
+        {catalogLoading ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {[0, 1, 2, 3].map((i) => (
+              <div key={i} className="h-24 rounded-xl bg-elevated border border-hairline animate-pulse" />
+            ))}
+          </div>
+        ) : liveCatalog && liveCatalog.resources.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {liveCatalog.resources.map((item) => (
+              <a
+                key={item.id}
+                href={item.url}
+                target="_blank"
+                rel="noreferrer"
+                className="p-4 rounded-xl bg-elevated/60 border border-hairline hover:border-accent-cyan/40 transition-colors flex flex-col justify-between gap-2.5 group"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <h3 className="text-xs font-semibold text-ink-primary group-hover:text-accent-cyan transition-colors line-clamp-2">
+                    {item.title}
+                  </h3>
+                  <ExternalLink className="w-3.5 h-3.5 text-ink-muted shrink-0" />
+                </div>
+                <div className="flex flex-wrap items-center gap-2 font-mono text-[10px] text-ink-muted">
+                  <span className="text-ink-secondary">{item.provider}</span>
+                  <span>·</span>
+                  <span className="capitalize">{item.difficulty}</span>
+                  <span>·</span>
+                  <span>{item.duration_hours}h</span>
+                  <span>·</span>
+                  <span className="text-accent-cyan">Free</span>
+                </div>
+              </a>
+            ))}
+          </div>
+        ) : (
+          <p className="text-xs text-ink-secondary">
+            {liveCatalog?.error || 'No matching learning paths returned at this moment.'}
+          </p>
+        )}
+
+        {liveCatalog?.fetchedAt && (
+          <div className="font-mono text-[10px] text-ink-muted pt-1">
+            Retrieved: {new Date(liveCatalog.fetchedAt).toLocaleString()}
+          </div>
+        )}
       </div>
     </div>
   );

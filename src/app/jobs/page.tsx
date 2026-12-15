@@ -31,8 +31,11 @@ export default function JobsPage() {
     toggleSaveJob,
     applications,
     submitApplication,
+    authUserId,
+    isDemoMode,
   } = useApp();
   const { toast } = useToast();
+  const canMatch = Boolean(authUserId || isDemoMode);
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedRemote, setSelectedRemote] = useState<string>('all');
@@ -42,12 +45,13 @@ export default function JobsPage() {
   const [applyingJob, setApplyingJob] = useState<Job | null>(null);
   const [applicationNotes, setApplicationNotes] = useState('');
 
+  const visibleJobs = jobs.filter((job) => job.is_active && (isDemoMode || !job.is_demo));
+
   const allJobSkills = Array.from(
-    new Set(jobs.flatMap((j) => j.skills.map((s) => s.skill_name)))
+    new Set(visibleJobs.flatMap((j) => j.skills.map((s) => s.skill_name)))
   ).sort();
 
-  const filteredJobs = jobs.filter((job) => {
-    if (!job.is_active) return false;
+  const filteredJobs = visibleJobs.filter((job) => {
     if (showSavedOnly && !savedJobIds.includes(job.id)) return false;
 
     const matchesSearch =
@@ -76,6 +80,14 @@ export default function JobsPage() {
   };
 
   const handleBookmark = (jobId: string, title: string) => {
+    if (!canMatch) {
+      toast({
+        title: 'Sign in required',
+        description: 'Sign in to bookmark roles and track applications.',
+        variant: 'info',
+      });
+      return;
+    }
     const wasSaved = savedJobIds.includes(jobId);
     toggleSaveJob(jobId);
     toast({
@@ -87,7 +99,7 @@ export default function JobsPage() {
 
   const handleApplySubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!applyingJob) return;
+    if (!applyingJob || !canMatch) return;
     const match = calculateJobMatch(applyingJob, candidateSkills, currentUser.experience_years);
     submitApplication(applyingJob.id, applicationNotes, {
       score: match.score,
@@ -238,14 +250,20 @@ export default function JobsPage() {
                       </div>
 
                       <div className="flex items-center gap-3 shrink-0 self-start lg:self-center">
-                        <button
-                          type="button"
-                          onClick={() => setInspectingJobMatch({ job, score, breakdown })}
-                          className="rounded-xl p-1 hover:bg-elevated transition-colors"
-                          aria-label={`Inspect match score for ${job.title}`}
-                        >
-                          <ScoreRing score={score} size={64} strokeWidth={5} />
-                        </button>
+                        {canMatch ? (
+                          <button
+                            type="button"
+                            onClick={() => setInspectingJobMatch({ job, score, breakdown })}
+                            className="rounded-xl p-1 hover:bg-elevated transition-colors"
+                            aria-label={`Inspect match score for ${job.title}`}
+                          >
+                            <ScoreRing score={score} size={64} strokeWidth={5} />
+                          </button>
+                        ) : (
+                          <span className="px-2.5 py-1.5 rounded-lg bg-elevated border border-hairline font-mono text-[10px] text-ink-muted">
+                            Sign in to score
+                          </span>
+                        )}
 
                         <button
                           type="button"
@@ -264,7 +282,17 @@ export default function JobsPage() {
                           type="button"
                           variant={hasApplied ? 'secondary' : 'primary'}
                           disabled={hasApplied}
-                          onClick={() => setApplyingJob(job)}
+                          onClick={() => {
+                            if (!canMatch) {
+                              toast({
+                                title: 'Sign in required',
+                                description: 'Sign in as a candidate to apply for roles.',
+                                variant: 'info',
+                              });
+                              return;
+                            }
+                            setApplyingJob(job);
+                          }}
                         >
                           {hasApplied ? `Applied (${application?.status})` : 'Apply'}
                         </Button>

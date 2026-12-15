@@ -24,6 +24,39 @@ import { calculateJobMatch } from '@/lib/matching';
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+const GUEST_USER: UserProfile = {
+  id: '',
+  role: 'candidate',
+  full_name: 'Guest',
+  headline: '',
+  bio: '',
+  location: '',
+  github_url: '',
+  portfolio_url: '',
+  target_roles: [],
+  experience_years: 0,
+  created_at: '',
+};
+
+const LEGACY_STORAGE_KEYS = [
+  'sb_current_user',
+  'sb_skills',
+  'sb_applications',
+  'sb_jobs',
+  'sb_saved_jobs',
+  'sb_learning_progress',
+];
+
+function clearLegacyStorage() {
+  try {
+    for (const key of LEGACY_STORAGE_KEYS) {
+      localStorage.removeItem(key);
+    }
+  } catch {
+    // Ignore storage errors in restricted environments
+  }
+}
+
 function isMissingTableError(error: { code?: string; message?: string } | null | undefined): boolean {
   if (!error) return false;
   return (
@@ -43,6 +76,8 @@ interface AppContextType {
   supabaseConfigured: boolean;
   supabaseTablesReady: boolean;
   authUserId: string | null;
+  isAuthenticated: boolean;
+  isAuthLoading: boolean;
   signOut: () => Promise<void>;
   refreshFromSupabase: () => Promise<void>;
 
@@ -87,50 +122,93 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const supabaseConfigured = isSupabaseConfigured();
   const forceDemoMode = process.env.NEXT_PUBLIC_DEMO_MODE === 'true';
 
-  const [isDemoMode, setIsDemoMode] = useState<boolean>(true);
+  const [isDemoMode, setIsDemoMode] = useState<boolean>(forceDemoMode);
   const [supabaseTablesReady, setSupabaseTablesReady] = useState<boolean>(false);
   const [authUserId, setAuthUserId] = useState<string | null>(null);
+  const [isAuthLoading, setIsAuthLoading] = useState<boolean>(!forceDemoMode && supabaseConfigured);
 
-  const [allProfiles, setAllProfiles] = useState<UserProfile[]>(DEMO_PROFILES);
-  const [currentUser, setCurrentUserState] = useState<UserProfile>(DEMO_PROFILES[0]);
-  const [candidateSkills, setCandidateSkills] = useState<CandidateSkill[]>(DEMO_CANDIDATE_SKILLS);
-  const [allCandidateSkills, setAllCandidateSkills] = useState<CandidateSkill[]>(DEMO_CANDIDATE_SKILLS);
-  const [portfolioAnalyses, setPortfolioAnalyses] = useState<PortfolioAnalysis[]>([DEMO_PORTFOLIO_ANALYSIS]);
-  const [jobs, setJobs] = useState<Job[]>(DEMO_JOBS);
-  const [savedJobIds, setSavedJobIds] = useState<string[]>(['10000000-0000-0000-0000-000000000001']);
-  const [applications, setApplications] = useState<JobApplication[]>(DEMO_APPLICATIONS);
-  const [learningResources, setLearningResources] = useState<LearningResource[]>(DEMO_LEARNING_RESOURCES);
-  const [learningProgress, setLearningProgress] = useState<Record<string, 'not_started' | 'in_progress' | 'completed'>>({
-    '30000000-0000-0000-0000-000000000002': 'completed',
-    '30000000-0000-0000-0000-000000000001': 'in_progress',
-  });
+  const [allProfiles, setAllProfiles] = useState<UserProfile[]>(forceDemoMode ? DEMO_PROFILES : []);
+  const [currentUser, setCurrentUserState] = useState<UserProfile>(
+    forceDemoMode ? DEMO_PROFILES[0] : GUEST_USER
+  );
+  const [candidateSkills, setCandidateSkills] = useState<CandidateSkill[]>(
+    forceDemoMode ? DEMO_CANDIDATE_SKILLS : []
+  );
+  const [allCandidateSkills, setAllCandidateSkills] = useState<CandidateSkill[]>(
+    forceDemoMode ? DEMO_CANDIDATE_SKILLS : []
+  );
+  const [portfolioAnalyses, setPortfolioAnalyses] = useState<PortfolioAnalysis[]>(
+    forceDemoMode ? [DEMO_PORTFOLIO_ANALYSIS] : []
+  );
+  const [jobs, setJobs] = useState<Job[]>(forceDemoMode ? DEMO_JOBS : []);
+  const [savedJobIds, setSavedJobIds] = useState<string[]>(
+    forceDemoMode ? ['10000000-0000-0000-0000-000000000001'] : []
+  );
+  const [applications, setApplications] = useState<JobApplication[]>(
+    forceDemoMode ? DEMO_APPLICATIONS : []
+  );
+  const [learningResources, setLearningResources] = useState<LearningResource[]>(
+    forceDemoMode ? DEMO_LEARNING_RESOURCES : []
+  );
+  const [learningProgress, setLearningProgress] = useState<
+    Record<string, 'not_started' | 'in_progress' | 'completed'>
+  >(
+    forceDemoMode
+      ? {
+          '30000000-0000-0000-0000-000000000002': 'completed',
+          '30000000-0000-0000-0000-000000000001': 'in_progress',
+        }
+      : {}
+  );
+
+  const resetPrivateUserState = useCallback(() => {
+    setAuthUserId(null);
+    setCurrentUserState(GUEST_USER);
+    setCandidateSkills([]);
+    setAllCandidateSkills([]);
+    setPortfolioAnalyses([]);
+    setApplications([]);
+    setSavedJobIds([]);
+    setLearningProgress({});
+    setAllProfiles([]);
+  }, []);
 
   const refreshFromSupabase = useCallback(async () => {
-    if (!supabaseConfigured || forceDemoMode) return;
+    if (!supabaseConfigured || forceDemoMode) {
+      setIsAuthLoading(false);
+      return;
+    }
+
     const supabase = createClient();
-    if (!supabase) return;
+    if (!supabase) {
+      setIsAuthLoading(false);
+      return;
+    }
 
     try {
-      const { data: sessionData } = await supabase.auth.getSession();
-      const sessionUser = sessionData?.session?.user ?? null;
-      setAuthUserId(sessionUser?.id ?? null);
+      const {
+        data: { user: sessionUser },
+      } = await supabase.auth.getUser();
 
-      const [jobsRes, profilesRes, resourcesRes, allSkillsRes] = await Promise.all([
-        supabase.from('jobs').select('*, job_skills(*)').order('created_at', { ascending: false }),
-        supabase.from('profiles').select('*'),
+      const [jobsRes, resourcesRes] = await Promise.all([
+        supabase
+          .from('jobs')
+          .select('*, job_skills(*)')
+          .eq('is_demo', false)
+          .order('created_at', { ascending: false }),
         supabase.from('learning_resources').select('*'),
-        supabase.from('candidate_skills').select('*'),
       ]);
 
-      if (isMissingTableError(jobsRes.error) || isMissingTableError(profilesRes.error)) {
+      if (isMissingTableError(jobsRes.error)) {
         setSupabaseTablesReady(false);
-        setIsDemoMode(true);
+        setIsAuthLoading(false);
         return;
       }
 
       setSupabaseTablesReady(true);
+      setIsDemoMode(false);
 
-      if (jobsRes.data && jobsRes.data.length > 0) {
+      if (jobsRes.data) {
         const mappedJobs: Job[] = jobsRes.data.map((row: any) => ({
           id: row.id,
           employer_id: row.employer_id || undefined,
@@ -156,114 +234,134 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         setJobs(mappedJobs);
       }
 
-      if (resourcesRes.data && resourcesRes.data.length > 0) {
+      if (resourcesRes.data) {
         setLearningResources(resourcesRes.data as LearningResource[]);
       }
 
-      if (profilesRes.data && profilesRes.data.length > 0) {
-        setAllProfiles(profilesRes.data as UserProfile[]);
+      if (!sessionUser) {
+        resetPrivateUserState();
+        setIsAuthLoading(false);
+        return;
       }
 
-      if (allSkillsRes.data && allSkillsRes.data.length > 0) {
-        setAllCandidateSkills(
-          allSkillsRes.data.map((s: any) => ({ ...s, confidence: Number(s.confidence ?? 0.5) }))
+      setAuthUserId(sessionUser.id);
+
+      // Ensure authenticated user has a profile row matching their auth metadata
+      let { data: ownProfile } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('id', sessionUser.id)
+        .maybeSingle();
+
+      if (!ownProfile) {
+        const meta = sessionUser.user_metadata || {};
+        const fallbackRole = meta.role === 'employer' ? 'employer' : 'candidate';
+        const fallbackName =
+          meta.full_name || sessionUser.email?.split('@')[0] || 'SkillBridge User';
+        const insertPayload = {
+          id: sessionUser.id,
+          role: fallbackRole,
+          full_name: fallbackName,
+          headline: fallbackRole === 'employer' ? 'Technical Recruiter' : 'Software Engineer',
+          target_roles: fallbackRole === 'candidate' ? ['AI Engineer'] : [],
+          experience_years: 0,
+        };
+        const { data: createdProfile } = await supabase
+          .from('profiles')
+          .upsert(insertPayload)
+          .select('*')
+          .maybeSingle();
+        ownProfile = createdProfile || { ...insertPayload, created_at: new Date().toISOString() };
+      }
+
+      const activeProfile = ownProfile as UserProfile;
+      setCurrentUserState(activeProfile);
+
+      const [skillsRes, analysesRes, appsRes, savedRes, progressRes] = await Promise.all([
+        supabase.from('candidate_skills').select('*').eq('profile_id', sessionUser.id),
+        supabase
+          .from('portfolio_analyses')
+          .select('*, portfolio_evidence(*)')
+          .eq('profile_id', sessionUser.id)
+          .order('created_at', { ascending: false }),
+        supabase.from('applications').select('*').order('created_at', { ascending: false }),
+        supabase.from('saved_jobs').select('job_id').eq('candidate_id', sessionUser.id),
+        supabase.from('learning_progress').select('*').eq('candidate_id', sessionUser.id),
+      ]);
+
+      const ownSkills = (skillsRes.data || []).map((s: any) => ({
+        ...s,
+        confidence: Number(s.confidence ?? 0.5),
+      }));
+      setCandidateSkills(ownSkills);
+
+      if (analysesRes.data) {
+        setPortfolioAnalyses(
+          analysesRes.data.map((a: any) => ({
+            id: a.id,
+            profile_id: a.profile_id,
+            repo_url: a.repo_url,
+            repo_name: a.repo_name,
+            stars: a.stars ?? 0,
+            language: a.language || undefined,
+            summary: a.summary || '',
+            evidence: Array.isArray(a.portfolio_evidence) ? a.portfolio_evidence : [],
+            created_at: a.created_at,
+          }))
         );
+      } else {
+        setPortfolioAnalyses([]);
       }
 
-      if (sessionUser) {
-        setIsDemoMode(false);
-        const activeProfile = profilesRes.data?.find((p: any) => p.id === sessionUser.id);
-        if (activeProfile) {
-          setCurrentUserState(activeProfile as UserProfile);
-        }
+      const scopedApps = (appsRes.data || []).map((app: any) => ({
+        ...app,
+        match_score: Number(app.match_score ?? 0),
+      })) as JobApplication[];
+      setApplications(scopedApps);
 
-        const [skillsRes, analysesRes, appsRes, savedRes, progressRes] = await Promise.all([
-          supabase.from('candidate_skills').select('*').eq('profile_id', sessionUser.id),
-          supabase
-            .from('portfolio_analyses')
-            .select('*, portfolio_evidence(*)')
-            .eq('profile_id', sessionUser.id)
-            .order('created_at', { ascending: false }),
-          supabase.from('applications').select('*').order('created_at', { ascending: false }),
-          supabase.from('saved_jobs').select('job_id').eq('candidate_id', sessionUser.id),
-          supabase.from('learning_progress').select('*').eq('candidate_id', sessionUser.id),
+      if (activeProfile.role === 'employer' && scopedApps.length > 0) {
+        const applicantIds = Array.from(new Set(scopedApps.map((a) => a.candidate_id)));
+        const [appProfilesRes, appSkillsRes] = await Promise.all([
+          supabase.from('profiles').select('*').in('id', applicantIds),
+          supabase.from('candidate_skills').select('*').in('profile_id', applicantIds),
         ]);
+        setAllProfiles([
+          activeProfile,
+          ...((appProfilesRes.data || []).filter((p: any) => p.id !== activeProfile.id) as UserProfile[]),
+        ]);
+        setAllCandidateSkills(
+          (appSkillsRes.data || []).map((s: any) => ({
+            ...s,
+            confidence: Number(s.confidence ?? 0.5),
+          }))
+        );
+      } else {
+        setAllProfiles([activeProfile]);
+        setAllCandidateSkills(ownSkills);
+      }
 
-        if (skillsRes.data) {
-          setCandidateSkills(
-            skillsRes.data.map((s: any) => ({ ...s, confidence: Number(s.confidence ?? 0.5) }))
-          );
-        }
+      setSavedJobIds(savedRes.data ? savedRes.data.map((r: any) => r.job_id) : []);
 
-        if (analysesRes.data) {
-          setPortfolioAnalyses(
-            analysesRes.data.map((a: any) => ({
-              id: a.id,
-              profile_id: a.profile_id,
-              repo_url: a.repo_url,
-              repo_name: a.repo_name,
-              stars: a.stars ?? 0,
-              language: a.language || undefined,
-              summary: a.summary || '',
-              evidence: Array.isArray(a.portfolio_evidence) ? a.portfolio_evidence : [],
-              created_at: a.created_at,
-            }))
-          );
+      if (progressRes.data) {
+        const map: Record<string, 'not_started' | 'in_progress' | 'completed'> = {};
+        for (const item of progressRes.data) {
+          map[item.resource_id] = item.status;
         }
-
-        if (appsRes.data) {
-          setApplications(
-            appsRes.data.map((app: any) => ({
-              ...app,
-              match_score: Number(app.match_score ?? 0),
-            }))
-          );
-        }
-
-        if (savedRes.data) {
-          setSavedJobIds(savedRes.data.map((r: any) => r.job_id));
-        }
-
-        if (progressRes.data) {
-          const map: Record<string, 'not_started' | 'in_progress' | 'completed'> = {};
-          for (const item of progressRes.data) {
-            map[item.resource_id] = item.status;
-          }
-          setLearningProgress(map);
-        }
-      } else if (jobsRes.data && jobsRes.data.length > 0) {
-        setIsDemoMode(false);
+        setLearningProgress(map);
+      } else {
+        setLearningProgress({});
       }
     } catch {
-      // Preserve offline/local fallback on network error
+      // Keep safe empty/guest state if network fails
+    } finally {
+      setIsAuthLoading(false);
     }
-  }, [supabaseConfigured, forceDemoMode]);
+  }, [supabaseConfigured, forceDemoMode, resetPrivateUserState]);
 
   useEffect(() => {
-    try {
-      const savedUser = localStorage.getItem('sb_current_user');
-      if (savedUser) setCurrentUserState(JSON.parse(savedUser));
-
-      const savedSkills = localStorage.getItem('sb_skills');
-      if (savedSkills) {
-        const parsed = JSON.parse(savedSkills);
-        setCandidateSkills(parsed);
-        setAllCandidateSkills(parsed);
-      }
-
-      const savedApps = localStorage.getItem('sb_applications');
-      if (savedApps) setApplications(JSON.parse(savedApps));
-
-      const savedJobsData = localStorage.getItem('sb_jobs');
-      if (savedJobsData) setJobs(JSON.parse(savedJobsData));
-
-      const savedBookmarks = localStorage.getItem('sb_saved_jobs');
-      if (savedBookmarks) setSavedJobIds(JSON.parse(savedBookmarks));
-
-      const savedProgress = localStorage.getItem('sb_learning_progress');
-      if (savedProgress) setLearningProgress(JSON.parse(savedProgress));
-    } catch {
-      // LocalStorage unavailable in SSR or sandbox
+    // Remove any stale demo localStorage data when not running in explicit demo mode
+    if (!forceDemoMode) {
+      clearLegacyStorage();
     }
 
     refreshFromSupabase();
@@ -286,22 +384,22 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     if (supabase) {
       await supabase.auth.signOut();
     }
-    setAuthUserId(null);
-    setCurrentUserState(DEMO_PROFILES[0]);
-    setIsDemoMode(true);
-    try {
-      localStorage.removeItem('sb_current_user');
-    } catch {}
+    clearLegacyStorage();
+    if (forceDemoMode) {
+      setCurrentUserState(DEMO_PROFILES[0]);
+      setIsDemoMode(true);
+    } else {
+      resetPrivateUserState();
+      setIsDemoMode(false);
+    }
   };
 
   const setCurrentUser = (user: UserProfile) => {
     setCurrentUserState(user);
-    try {
-      localStorage.setItem('sb_current_user', JSON.stringify(user));
-    } catch {}
   };
 
   const switchUserRole = (role: 'candidate' | 'employer') => {
+    if (!forceDemoMode) return;
     if (role === 'employer') {
       const employer = allProfiles.find((p) => p.role === 'employer') || DEMO_PROFILES[3];
       setCurrentUser(employer);
@@ -312,6 +410,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   };
 
   const updateCurrentUser = (updated: Partial<UserProfile>) => {
+    if (!forceDemoMode && !authUserId) return;
     const updatedUser = { ...currentUser, ...updated, updated_at: new Date().toISOString() };
     setCurrentUser(updatedUser);
     setAllProfiles((prev) => prev.map((p) => (p.id === updatedUser.id ? updatedUser : p)));
@@ -337,20 +436,19 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   };
 
   const addCandidateSkill = (skill: Omit<CandidateSkill, 'id'>) => {
+    if (!forceDemoMode && !authUserId) return;
     const newId =
       typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
         ? crypto.randomUUID()
         : `sk-${Date.now()}`;
     const newSkill: CandidateSkill = {
       ...skill,
+      profile_id: authUserId || skill.profile_id,
       id: newId,
     };
     const updated = [...candidateSkills, newSkill];
     setCandidateSkills(updated);
     setAllCandidateSkills((prev) => [...prev, newSkill]);
-    try {
-      localStorage.setItem('sb_skills', JSON.stringify(updated));
-    } catch {}
 
     if (supabaseConfigured && supabaseTablesReady && authUserId) {
       const supabase = createClient();
@@ -373,12 +471,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   };
 
   const removeCandidateSkill = (id: string) => {
+    if (!forceDemoMode && !authUserId) return;
     const updated = candidateSkills.filter((s) => s.id !== id);
     setCandidateSkills(updated);
     setAllCandidateSkills((prev) => prev.filter((s) => s.id !== id));
-    try {
-      localStorage.setItem('sb_skills', JSON.stringify(updated));
-    } catch {}
 
     if (supabaseConfigured && supabaseTablesReady && authUserId && UUID_REGEX.test(id)) {
       const supabase = createClient();
@@ -392,6 +488,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   };
 
   const addPortfolioAnalysis = (analysis: PortfolioAnalysis) => {
+    if (!forceDemoMode && !authUserId) return;
     setPortfolioAnalyses((prev) => [analysis, ...prev]);
 
     const existingSkillNames = new Set(candidateSkills.map((s) => s.skill_name.toLowerCase()));
@@ -406,7 +503,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             : `sk-${Date.now()}-${Math.random().toString(36).substring(2, 5)}`;
         newSkillsToAdd.push({
           id: newId,
-          profile_id: currentUser.id,
+          profile_id: authUserId || currentUser.id,
           skill_name: ev.skill_name,
           category: (['frontend', 'backend', 'ai_ml', 'devops', 'database', 'general'].includes(ev.category)
             ? ev.category
@@ -423,13 +520,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const merged = [...candidateSkills, ...newSkillsToAdd];
       setCandidateSkills(merged);
       setAllCandidateSkills((prev) => [...prev, ...newSkillsToAdd]);
-      try {
-        localStorage.setItem('sb_skills', JSON.stringify(merged));
-      } catch {}
+    }
 
-      if (supabaseConfigured && supabaseTablesReady && authUserId) {
-        const supabase = createClient();
-        if (supabase) {
+    if (supabaseConfigured && supabaseTablesReady && authUserId) {
+      const supabase = createClient();
+      if (supabase) {
+        if (newSkillsToAdd.length > 0) {
           supabase
             .from('candidate_skills')
             .upsert(
@@ -445,25 +541,54 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             )
             .then(() => {});
         }
+
+        supabase
+          .from('portfolio_analyses')
+          .insert({
+            profile_id: authUserId,
+            repo_url: analysis.repo_url,
+            repo_name: analysis.repo_name,
+            stars: analysis.stars ?? 0,
+            language: analysis.language || null,
+            summary: analysis.summary || '',
+          })
+          .select('id')
+          .single()
+          .then(({ data }) => {
+            if (data?.id && analysis.evidence.length > 0) {
+              supabase
+                .from('portfolio_evidence')
+                .insert(
+                  analysis.evidence.map((ev) => ({
+                    analysis_id: data.id,
+                    skill_name: ev.skill_name,
+                    evidence_quote: ev.evidence_quote,
+                    file_path: ev.file_path || null,
+                    category: ev.category || 'general',
+                    confidence: ev.confidence ?? 0.75,
+                    verification_level: ev.verification_level || 'Portfolio-Supported',
+                  }))
+                )
+                .then(() => {});
+            }
+          });
       }
     }
   };
 
   const addJob = (newJobData: Omit<Job, 'id' | 'created_at'>) => {
+    if (!forceDemoMode && (!authUserId || currentUser.role !== 'employer')) return;
     const newId =
       typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
         ? crypto.randomUUID()
         : `job-${Date.now()}`;
     const createdJob: Job = {
       ...newJobData,
+      employer_id: authUserId || newJobData.employer_id,
       id: newId,
       created_at: new Date().toISOString(),
     };
-    const updated = [createdJob, ...jobs];
-    setJobs(updated);
-    try {
-      localStorage.setItem('sb_jobs', JSON.stringify(updated));
-    } catch {}
+    setJobs((prev) => [createdJob, ...prev]);
 
     if (supabaseConfigured && supabaseTablesReady && authUserId) {
       const supabase = createClient();
@@ -507,14 +632,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   };
 
   const toggleJobActive = (jobId: string) => {
+    if (!forceDemoMode && (!authUserId || currentUser.role !== 'employer')) return;
     const target = jobs.find((j) => j.id === jobId);
     if (!target) return;
+    if (!forceDemoMode && target.employer_id !== authUserId) return;
+
     const nextActive = !target.is_active;
-    const updated = jobs.map((j) => (j.id === jobId ? { ...j, is_active: nextActive } : j));
-    setJobs(updated);
-    try {
-      localStorage.setItem('sb_jobs', JSON.stringify(updated));
-    } catch {}
+    setJobs((prev) => prev.map((j) => (j.id === jobId ? { ...j, is_active: nextActive } : j)));
 
     if (supabaseConfigured && supabaseTablesReady && authUserId && UUID_REGEX.test(jobId)) {
       const supabase = createClient();
@@ -528,14 +652,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   };
 
   const toggleSaveJob = (jobId: string) => {
+    if (!forceDemoMode && !authUserId) return;
     const currentlySaved = savedJobIds.includes(jobId);
     const updated = currentlySaved
       ? savedJobIds.filter((id) => id !== jobId)
       : [...savedJobIds, jobId];
     setSavedJobIds(updated);
-    try {
-      localStorage.setItem('sb_saved_jobs', JSON.stringify(updated));
-    } catch {}
 
     if (supabaseConfigured && supabaseTablesReady && authUserId && UUID_REGEX.test(jobId)) {
       const supabase = createClient();
@@ -552,6 +674,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     notes?: string,
     matchInfo?: { score: number; breakdown?: MatchBreakdown }
   ) => {
+    if (!forceDemoMode && !authUserId) return;
     const existing = applications.find(
       (a) => a.job_id === jobId && a.candidate_id === currentUser.id
     );
@@ -560,7 +683,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const targetJob = jobs.find((j) => j.id === jobId);
     const computedMatch =
       matchInfo ||
-      (targetJob ? calculateJobMatch(targetJob, candidateSkills, currentUser.experience_years) : { score: 0, breakdown: undefined });
+      (targetJob
+        ? calculateJobMatch(targetJob, candidateSkills, currentUser.experience_years)
+        : { score: 0, breakdown: undefined });
 
     const newId =
       typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
@@ -581,11 +706,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       candidate: currentUser,
     };
 
-    const updated = [newApp, ...applications];
-    setApplications(updated);
-    try {
-      localStorage.setItem('sb_applications', JSON.stringify(updated));
-    } catch {}
+    setApplications((prev) => [newApp, ...prev]);
 
     if (supabaseConfigured && supabaseTablesReady && authUserId && UUID_REGEX.test(jobId)) {
       const supabase = createClient();
@@ -605,6 +726,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   };
 
   const updateApplicationStatus = (applicationId: string, newStatus: ApplicationStage): boolean => {
+    if (!forceDemoMode && !authUserId) return false;
     const appIndex = applications.findIndex((a) => a.id === applicationId);
     if (appIndex === -1) return false;
 
@@ -623,9 +745,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     };
 
     setApplications(updated);
-    try {
-      localStorage.setItem('sb_applications', JSON.stringify(updated));
-    } catch {}
 
     if (supabaseConfigured && supabaseTablesReady && authUserId && UUID_REGEX.test(applicationId)) {
       const supabase = createClient();
@@ -642,13 +761,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     resourceId: string,
     status: 'not_started' | 'in_progress' | 'completed'
   ) => {
-    setLearningProgress((prev) => {
-      const next = { ...prev, [resourceId]: status };
-      try {
-        localStorage.setItem('sb_learning_progress', JSON.stringify(next));
-      } catch {}
-      return next;
-    });
+    if (!forceDemoMode && !authUserId) return;
+    setLearningProgress((prev) => ({ ...prev, [resourceId]: status }));
 
     if (supabaseConfigured && supabaseTablesReady && authUserId && UUID_REGEX.test(resourceId)) {
       const supabase = createClient();
@@ -680,6 +794,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         supabaseConfigured,
         supabaseTablesReady,
         authUserId,
+        isAuthenticated: Boolean(authUserId),
+        isAuthLoading,
         signOut,
         refreshFromSupabase,
         candidateSkills,

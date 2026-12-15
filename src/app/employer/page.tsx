@@ -6,8 +6,9 @@ import { useToast } from '@/components/ui/Toast';
 import { StageBadge, VerificationBadge } from '@/components/ui/Badge';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
+import { EmptyState } from '@/components/ui/EmptyState';
 import { ApplicationStage, JobApplication } from '@/types';
-import { Building2, Plus, Eye, ArrowRight } from 'lucide-react';
+import { Building2, Plus, Eye, ArrowRight, Search } from 'lucide-react';
 
 export default function EmployerDashboardPage() {
   const {
@@ -19,31 +20,50 @@ export default function EmployerDashboardPage() {
     updateApplicationStatus,
     allProfiles,
     allCandidateSkills,
+    isDemoMode,
   } = useApp();
   const { toast } = useToast();
 
-  const [selectedJobId, setSelectedJobId] = useState<string>(jobs[0]?.id || '');
+  const employerJobs = jobs.filter(
+    (j) => (isDemoMode || !j.is_demo) && (isDemoMode || j.employer_id === currentUser.id)
+  );
+
+  const [selectedJobId, setSelectedJobId] = useState<string>(employerJobs[0]?.id || '');
+  const [candidateSearch, setCandidateSearch] = useState('');
   const [inspectingApplication, setInspectingApplication] = useState<JobApplication | null>(null);
   const [isCreatingJob, setIsCreatingJob] = useState(false);
 
   const [jobTitle, setJobTitle] = useState('');
-  const [companyName, setCompanyName] = useState('TechCorp Global AI');
-  const [jobLocation, setJobLocation] = useState('San Francisco, CA / Remote');
+  const [companyName, setCompanyName] = useState('');
+  const [jobLocation, setJobLocation] = useState('');
   const [remotePolicy, setRemotePolicy] = useState<'remote' | 'hybrid' | 'onsite'>('remote');
-  const [salaryRange, setSalaryRange] = useState('$130,000 - $160,000 USD');
-  const [minExpYears, setMinExpYears] = useState(3);
+  const [salaryRange, setSalaryRange] = useState('');
+  const [minExpYears, setMinExpYears] = useState(2);
   const [jobDescription, setJobDescription] = useState('');
-  const [requiredSkillsInput, setRequiredSkillsInput] = useState('Python, LangChain, pgvector');
-  const [preferredSkillsInput, setPreferredSkillsInput] = useState('FastAPI, Docker, TypeScript');
+  const [requiredSkillsInput, setRequiredSkillsInput] = useState('');
+  const [preferredSkillsInput, setPreferredSkillsInput] = useState('');
 
   useEffect(() => {
-    if (!selectedJobId && jobs.length > 0) {
-      setSelectedJobId(jobs[0].id);
+    if ((!selectedJobId || !employerJobs.some((j) => j.id === selectedJobId)) && employerJobs.length > 0) {
+      setSelectedJobId(employerJobs[0].id);
     }
-  }, [jobs, selectedJobId]);
+  }, [employerJobs, selectedJobId]);
 
-  const selectedJob = jobs.find((j) => j.id === selectedJobId) || jobs[0];
-  const jobApplications = applications.filter((a) => a.job_id === selectedJobId);
+  const selectedJob = employerJobs.find((j) => j.id === selectedJobId) || employerJobs[0];
+  const jobApplications = applications.filter((a) => {
+    if (a.job_id !== selectedJobId) return false;
+    const q = candidateSearch.trim().toLowerCase();
+    if (!q) return true;
+    const cand = allProfiles.find((p) => p.id === a.candidate_id) || a.candidate;
+    const candSkills = allCandidateSkills
+      .filter((s) => s.profile_id === a.candidate_id)
+      .map((s) => s.skill_name.toLowerCase());
+    return (
+      (cand?.full_name || '').toLowerCase().includes(q) ||
+      (cand?.headline || '').toLowerCase().includes(q) ||
+      candSkills.some((sk) => sk.includes(q))
+    );
+  });
   const pipelineStages: ApplicationStage[] = [
     'Matched',
     'Applied',
@@ -139,7 +159,7 @@ export default function EmployerDashboardPage() {
             aria-label="Select active job pipeline"
             className="px-3.5 py-2 rounded-xl bg-base border border-hairline text-xs font-medium text-ink-primary focus:outline-none focus:border-accent-cyan/60 max-w-md truncate"
           >
-            {jobs.map((job) => (
+            {employerJobs.map((job) => (
               <option key={job.id} value={job.id}>
                 {job.title} ({job.company_name}) {!job.is_active ? '— Closed' : ''}
               </option>
@@ -160,7 +180,18 @@ export default function EmployerDashboardPage() {
           )}
         </div>
 
-        <div className="font-mono text-xs text-ink-muted flex items-center gap-4">
+        <div className="flex flex-wrap items-center gap-4 font-mono text-xs text-ink-muted">
+          <div className="relative">
+            <Search className="w-3.5 h-3.5 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={candidateSearch}
+              onChange={(e) => setCandidateSearch(e.target.value)}
+              placeholder="Search applicants or skills..."
+              aria-label="Search applicants by name or skill"
+              className="pl-8 pr-3 py-1.5 rounded-lg bg-base border border-hairline text-xs font-sans text-ink-primary placeholder:text-ink-muted focus:outline-none focus:border-accent-cyan/60"
+            />
+          </div>
           <span>
             Applicants: <strong className="text-ink-primary">{jobApplications.length}</strong>
           </span>
@@ -173,8 +204,20 @@ export default function EmployerDashboardPage() {
         </div>
       </div>
 
-      {/* Kanban */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+      {/* Kanban or Empty State */}
+      {employerJobs.length === 0 ? (
+        <EmptyState
+          icon={Building2}
+          title="No job postings published yet"
+          description="Publish your first engineering role to start receiving verified candidates and deterministic compatibility rankings."
+          action={
+            <Button type="button" onClick={() => setIsCreatingJob(true)}>
+              Post a Role
+            </Button>
+          }
+        />
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
         {pipelineStages.map((stage) => {
           const stageApps = jobApplications.filter((a) => a.status === stage);
           return (
@@ -264,7 +307,8 @@ export default function EmployerDashboardPage() {
             </div>
           );
         })}
-      </div>
+        </div>
+      )}
 
       {/* Inspect Candidate Modal */}
       {inspectingApplication && (

@@ -39,7 +39,7 @@ const PIPELINE_STEPS = [
 const CHART_COLORS = ['#06B6D4', '#6366F1', '#3B82F6', '#818CF8', '#22D3EE', '#64748B'];
 
 export default function PortfolioAnalyzerPage() {
-  const { currentUser, addPortfolioAnalysis } = useApp();
+  const { currentUser, addPortfolioAnalysis, authUserId, isDemoMode } = useApp();
   const { toast } = useToast();
 
   const [repoUrl, setRepoUrl] = useState('');
@@ -145,6 +145,14 @@ export default function PortfolioAnalyzerPage() {
 
   const handleAddSkillsToProfile = () => {
     if (!result) return;
+    if (!authUserId && !isDemoMode) {
+      toast({
+        title: 'Sign in required',
+        description: 'Sign in or create an account to save verified skills to your profile.',
+        variant: 'info',
+      });
+      return;
+    }
 
     const analysisId =
       typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'

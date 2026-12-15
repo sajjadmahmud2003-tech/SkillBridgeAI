@@ -28,28 +28,31 @@ export default function CandidateDashboard() {
     portfolioAnalyses,
     learningResources,
     learningProgress,
+    isDemoMode,
   } = useApp();
 
-  const rankedJobs = rankJobsForCandidate(jobs, candidateSkills, currentUser.experience_years);
+  const visibleJobs = jobs.filter((j) => j.is_active && (isDemoMode || !j.is_demo));
+  const rankedJobs = rankJobsForCandidate(visibleJobs, candidateSkills, currentUser.experience_years);
   const topRecommendedJobs = rankedJobs.slice(0, 3);
 
   const verifiedSkills = candidateSkills.filter((s) => s.verification_level !== 'Self-Reported');
   const userApplications = applications.filter((a) => a.candidate_id === currentUser.id);
 
-  // Average verified skill score
+  // Average verified skill score (0 when no verified skills exist)
   const avgSkillScore =
     verifiedSkills.length > 0
       ? Math.round(
           (verifiedSkills.reduce((acc, s) => acc + s.confidence, 0) / verifiedSkills.length) * 100
         )
-      : 45;
+      : 0;
 
   const completedCourses = learningResources.filter(
     (r) => learningProgress[r.id] === 'completed'
   ).length;
-  const roadmapPct = Math.round(
-    (completedCourses / Math.max(1, learningResources.length)) * 100
-  );
+  const roadmapPct =
+    learningResources.length > 0
+      ? Math.round((completedCourses / learningResources.length) * 100)
+      : 0;
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-8 py-8 space-y-6">

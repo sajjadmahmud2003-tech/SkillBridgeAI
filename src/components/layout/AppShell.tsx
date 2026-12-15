@@ -28,9 +28,14 @@ import {
   Moon,
   PanelLeftClose,
   PanelLeftOpen,
+  Lock,
+  ShieldAlert,
 } from 'lucide-react';
 
 const MARKETING_ROUTES = ['/', '/auth', '/docs'];
+const PROTECTED_ROUTES = ['/dashboard', '/profile', '/employer', '/analytics', '/roadmap'];
+const EMPLOYER_ONLY_ROUTES = ['/employer', '/analytics'];
+const CANDIDATE_ONLY_ROUTES = ['/dashboard', '/roadmap'];
 
 const ROUTE_TITLES: Record<string, { title: string; subtitle: string }> = {
   '/dashboard': { title: 'Overview', subtitle: 'Verified skills, matches, and activity' },
@@ -45,7 +50,7 @@ const ROUTE_TITLES: Record<string, { title: string; subtitle: string }> = {
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { currentUser, switchUserRole, authUserId, signOut } = useApp();
+  const { currentUser, switchUserRole, authUserId, isDemoMode, isAuthLoading, signOut } = useApp();
   const { theme, toggleTheme } = useTheme();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
@@ -158,8 +163,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           )}
         </div>
 
-        {/* Role Switcher */}
-        {!authUserId && !isCompact && (
+        {/* Role Switcher (Demo Mode Only) */}
+        {isDemoMode && !authUserId && !isCompact && (
           <div className="px-3 pt-4">
             <div className="p-1 rounded-xl bg-base border border-hairline grid grid-cols-2 gap-1 font-mono text-[11px]">
               <button
@@ -258,10 +263,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             {!isCompact && (
               <div className="min-w-0 flex-1">
                 <div className="text-xs font-semibold text-ink-primary truncate">
-                  {currentUser.full_name}
+                  {authUserId || isDemoMode ? currentUser.full_name : 'Guest'}
                 </div>
                 <div className="font-mono text-[10px] text-ink-muted capitalize truncate">
-                  {currentUser.role}
+                  {authUserId || isDemoMode ? currentUser.role : 'Not signed in'}
                 </div>
               </div>
             )}
@@ -373,7 +378,95 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <main className="flex-1 min-w-0">{children}</main>
+        <main className="flex-1 min-w-0">
+          {!isDemoMode && isAuthLoading && PROTECTED_ROUTES.includes(pathname) ? (
+            <div className="max-w-5xl mx-auto px-4 sm:px-8 py-12 space-y-4">
+              <div className="h-8 w-48 rounded-lg bg-elevated animate-pulse" />
+              <div className="h-36 rounded-2xl bg-surface border border-hairline animate-pulse" />
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="h-28 rounded-2xl bg-surface border border-hairline animate-pulse" />
+                <div className="h-28 rounded-2xl bg-surface border border-hairline animate-pulse" />
+              </div>
+            </div>
+          ) : !isDemoMode && !authUserId && PROTECTED_ROUTES.includes(pathname) ? (
+            <div className="max-w-lg mx-auto px-4 py-20">
+              <div className="rounded-panel bg-surface border border-hairline p-8 text-center space-y-5 shadow-2xl">
+                <div className="w-12 h-12 rounded-2xl bg-elevated border border-hairline flex items-center justify-center mx-auto">
+                  <Lock className="w-5 h-5 text-accent-cyan" />
+                </div>
+                <div className="space-y-2">
+                  <h1 className="text-xl font-bold text-ink-primary tracking-tight">
+                    Sign in to access {pageMeta.title}
+                  </h1>
+                  <p className="text-sm text-ink-secondary leading-relaxed">
+                    Your workspace is private and scoped to your verified account. Sign in or create a Candidate or Employer account to continue.
+                  </p>
+                </div>
+                <div className="flex items-center justify-center gap-3 pt-1">
+                  <Link
+                    href="/auth"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#6366F1] to-[#06B6D4] text-white text-sm font-medium hover:brightness-110 transition-all"
+                  >
+                    <LogIn className="w-4 h-4" />
+                    Sign in / Register
+                  </Link>
+                  <Link
+                    href="/analyzer"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-elevated border border-hairline text-sm font-medium text-ink-primary hover:border-white/20 transition-colors"
+                  >
+                    Try Analyzer
+                  </Link>
+                </div>
+              </div>
+            </div>
+          ) : !isDemoMode && authUserId && EMPLOYER_ONLY_ROUTES.includes(pathname) && currentUser.role !== 'employer' ? (
+            <div className="max-w-lg mx-auto px-4 py-20">
+              <div className="rounded-panel bg-surface border border-hairline p-8 text-center space-y-5 shadow-2xl">
+                <div className="w-12 h-12 rounded-2xl bg-elevated border border-hairline flex items-center justify-center mx-auto">
+                  <ShieldAlert className="w-5 h-5 text-amber-400" />
+                </div>
+                <div className="space-y-2">
+                  <h1 className="text-xl font-bold text-ink-primary tracking-tight">
+                    Employer Access Required
+                  </h1>
+                  <p className="text-sm text-ink-secondary leading-relaxed">
+                    You are signed in as a Candidate. {pageMeta.title} is restricted to Employer accounts.
+                  </p>
+                </div>
+                <Link
+                  href="/dashboard"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-elevated border border-hairline text-sm font-medium text-ink-primary hover:border-white/20 transition-colors"
+                >
+                  Return to Candidate Dashboard
+                </Link>
+              </div>
+            </div>
+          ) : !isDemoMode && authUserId && CANDIDATE_ONLY_ROUTES.includes(pathname) && currentUser.role === 'employer' ? (
+            <div className="max-w-lg mx-auto px-4 py-20">
+              <div className="rounded-panel bg-surface border border-hairline p-8 text-center space-y-5 shadow-2xl">
+                <div className="w-12 h-12 rounded-2xl bg-elevated border border-hairline flex items-center justify-center mx-auto">
+                  <Building2 className="w-5 h-5 text-accent-cyan" />
+                </div>
+                <div className="space-y-2">
+                  <h1 className="text-xl font-bold text-ink-primary tracking-tight">
+                    Candidate Workspace
+                  </h1>
+                  <p className="text-sm text-ink-secondary leading-relaxed">
+                    You are signed in as an Employer. Manage your roles and applicants in the ATS Pipeline.
+                  </p>
+                </div>
+                <Link
+                  href="/employer"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#6366F1] to-[#06B6D4] text-white text-sm font-medium hover:brightness-110 transition-all"
+                >
+                  Open ATS Pipeline
+                </Link>
+              </div>
+            </div>
+          ) : (
+            children
+          )}
+        </main>
       </div>
 
       {/* Mobile Bottom Navigation */}

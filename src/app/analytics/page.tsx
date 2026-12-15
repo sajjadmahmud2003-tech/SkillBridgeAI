@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useApp } from '@/context/AppContext';
 import {
   BarChart,
@@ -13,10 +13,52 @@ import {
   Legend,
 } from 'recharts';
 import { SpotlightCard } from '@/components/ui/SpotlightCard';
-import { BarChart3, TrendingUp, Users, Briefcase, Code2 } from 'lucide-react';
+import { BarChart3, TrendingUp, Users, Briefcase, Code2, Globe2, ExternalLink } from 'lucide-react';
+import type { WorldBankMarketSnapshot } from '@/lib/integrations/worldbank';
+
+const COUNTRY_OPTIONS = [
+  { code: 'WLD', label: 'World (Global)' },
+  { code: 'USA', label: 'United States' },
+  { code: 'GBR', label: 'United Kingdom' },
+  { code: 'DEU', label: 'Germany' },
+  { code: 'CAN', label: 'Canada' },
+  { code: 'IND', label: 'India' },
+  { code: 'SGP', label: 'Singapore' },
+  { code: 'BGD', label: 'Bangladesh' },
+];
 
 export default function AnalyticsPage() {
-  const { jobs, applications, candidateSkills, portfolioAnalyses } = useApp();
+  const { currentUser, jobs, applications, allCandidateSkills, portfolioAnalyses, isDemoMode } = useApp();
+  const [countryCode, setCountryCode] = useState('WLD');
+  const [wbData, setWbData] = useState<WorldBankMarketSnapshot | null>(null);
+  const [wbLoading, setWbLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    setWbLoading(true);
+    fetch(`/api/market/worldbank?country=${countryCode}`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (active) setWbData(data);
+      })
+      .catch(() => {
+        if (active) setWbData(null);
+      })
+      .finally(() => {
+        if (active) setWbLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [countryCode]);
+
+  const scopedJobs = jobs.filter(
+    (j) => (isDemoMode || !j.is_demo) && (isDemoMode || j.employer_id === currentUser.id)
+  );
+  const scopedJobIds = new Set(scopedJobs.map((j) => j.id));
+  const scopedApps = isDemoMode
+    ? applications
+    : applications.filter((a) => scopedJobIds.has(a.job_id));
 
   const stageCounts: Record<string, number> = {
     Matched: 0,
@@ -27,7 +69,7 @@ export default function AnalyticsPage() {
     Rejected: 0,
   };
 
-  for (const a of applications) {
+  for (const a of scopedApps) {
     if (stageCounts[a.status] !== undefined) stageCounts[a.status]++;
   }
 
@@ -37,14 +79,14 @@ export default function AnalyticsPage() {
   }));
 
   const demandMap: Record<string, number> = {};
-  for (const j of jobs) {
+  for (const j of scopedJobs) {
     for (const sk of j.skills) {
       demandMap[sk.skill_name] = (demandMap[sk.skill_name] || 0) + (sk.is_required ? 2 : 1);
     }
   }
 
   const supplyMap: Record<string, number> = {};
-  for (const sk of candidateSkills) {
+  for (const sk of allCandidateSkills) {
     supplyMap[sk.skill_name] =
       (supplyMap[sk.skill_name] || 0) + (sk.verification_level === 'Portfolio-Supported' ? 2 : 1);
   }
@@ -58,8 +100,8 @@ export default function AnalyticsPage() {
     }));
 
   const avgMatch =
-    applications.length > 0
-      ? Math.round(applications.reduce((acc, a) => acc + a.match_score, 0) / applications.length)
+    scopedApps.length > 0
+      ? Math.round(scopedApps.reduce((acc, a) => acc + a.match_score, 0) / scopedApps.length)
       : 0;
 
   return (
@@ -79,7 +121,7 @@ export default function AnalyticsPage() {
             <Briefcase className="w-4 h-4 text-accent-cyan" />
           </div>
           <div className="text-2xl font-bold font-mono text-ink-primary tabular-nums">
-            {jobs.filter((j) => j.is_active).length}
+            {scopedJobs.filter((j) => j.is_active).length}
           </div>
         </SpotlightCard>
 
@@ -89,7 +131,7 @@ export default function AnalyticsPage() {
             <Users className="w-4 h-4 text-accent-indigo" />
           </div>
           <div className="text-2xl font-bold font-mono text-ink-primary tabular-nums">
-            {applications.length}
+            {scopedApps.length}
           </div>
         </SpotlightCard>
 
@@ -177,6 +219,78 @@ export default function AnalyticsPage() {
               </BarChart>
             </ResponsiveContainer>
           </div>
+        </div>
+      </div>
+
+      {/* Global Labor Market Benchmarks (World Bank Open Data API v2) */}
+      <div className="rounded-card bg-surface border border-hairline p-6 space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-hairline pb-4">
+          <div className="space-y-1">
+            <div className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-wider text-accent-cyan">
+              <Globe2 className="w-3.5 h-3.5" />
+              <span>Global Macro Benchmark · Separate from Organization Stats</span>
+            </div>
+            <h3 className="text-base font-semibold text-ink-primary">
+              Labor Market Indicators
+            </h3>
+          </div>
+
+          <select
+            value={countryCode}
+            onChange={(e) => setCountryCode(e.target.value)}
+            aria-label="Select country for World Bank labor indicators"
+            className="px-3.5 py-2 rounded-xl bg-base border border-hairline text-xs font-medium text-ink-primary focus:outline-none focus:border-accent-cyan/60"
+          >
+            {COUNTRY_OPTIONS.map((c) => (
+              <option key={c.code} value={c.code}>
+                {c.label}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {wbLoading ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {[0, 1, 2, 3].map((i) => (
+              <div key={i} className="h-24 rounded-xl bg-elevated border border-hairline animate-pulse" />
+            ))}
+          </div>
+        ) : wbData && wbData.indicators.length > 0 ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {wbData.indicators.map((ind) => (
+              <div
+                key={ind.indicatorId}
+                className="p-4 rounded-xl bg-elevated/70 border border-hairline space-y-1.5"
+              >
+                <div className="text-[11px] text-ink-secondary line-clamp-2 min-h-[32px]">
+                  {ind.label}
+                </div>
+                <div className="text-2xl font-bold font-mono text-ink-primary tabular-nums">
+                  {ind.value !== null ? `${ind.value}${ind.unit}` : 'N/A'}
+                </div>
+                <div className="font-mono text-[10px] text-ink-muted">
+                  Year: {ind.year} · {ind.indicatorId}
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="text-xs text-ink-secondary">
+            {wbData?.error || 'World Bank Open Data indicators are temporarily unavailable.'}
+          </p>
+        )}
+
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-hairline font-mono text-[11px] text-ink-muted">
+          <a
+            href="https://api.worldbank.org/v2/"
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1.5 text-accent-cyan hover:underline"
+          >
+            Source: {wbData?.source || 'World Bank Open Data API v2'}
+            <ExternalLink className="w-3 h-3" />
+          </a>
+          <span>Last updated: {wbData?.lastUpdated || '—'}</span>
         </div>
       </div>
     </div>

@@ -67,8 +67,9 @@ const HOW_IT_WORKS_STEPS = [
 
 export default function LandingPage() {
   const [scenarioIdx, setScenarioIdx] = useState(0);
-  const [typedChars, setTypedChars] = useState(0);
-  const [phase, setPhase] = useState<'typing' | 'scanning' | 'verified'>('typing');
+  const [typedChars, setTypedChars] = useState(DEMO_SCENARIOS[0].url.length);
+  const [phase, setPhase] = useState<'typing' | 'scanning' | 'verified'>('verified');
+  const [hasLoopedOnce, setHasLoopedOnce] = useState(false);
   const [isTabVisible, setIsTabVisible] = useState(true);
   const [activeStoryStep, setActiveStoryStep] = useState(0);
 
@@ -78,9 +79,17 @@ export default function LandingPage() {
     return () => document.removeEventListener('visibilitychange', onVisibility);
   }, []);
 
-  // ~8s looping interactive hero demo, paused when tab hidden
+  // ~8s looping interactive hero demo, starting in verified state on initial paint
   useEffect(() => {
     if (!isTabVisible) return;
+
+    if (!hasLoopedOnce && scenarioIdx === 0) {
+      const firstHoldTimer = setTimeout(() => {
+        setHasLoopedOnce(true);
+        setScenarioIdx(1);
+      }, 4500);
+      return () => clearTimeout(firstHoldTimer);
+    }
 
     const current = DEMO_SCENARIOS[scenarioIdx];
     setTypedChars(0);
@@ -108,7 +117,7 @@ export default function LandingPage() {
       clearTimeout(verifiedTimer);
       clearTimeout(nextTimer);
     };
-  }, [scenarioIdx, isTabVisible]);
+  }, [scenarioIdx, isTabVisible, hasLoopedOnce]);
 
   const scenario = DEMO_SCENARIOS[scenarioIdx];
   const typedUrl = scenario.url.slice(0, typedChars);
@@ -219,10 +228,10 @@ export default function LandingPage() {
                 </div>
                 <span className="font-mono text-[10px] uppercase tracking-wider text-accent-cyan hidden sm:inline">
                   {phase === 'typing'
-                    ? 'Input'
+                    ? 'Preview · Input'
                     : phase === 'scanning'
-                    ? 'Scanning'
-                    : 'Verified'}
+                    ? 'Preview · Scanning'
+                    : 'Preview · Verified'}
                 </span>
               </div>
 
